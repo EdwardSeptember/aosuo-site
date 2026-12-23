@@ -473,3 +473,16 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* 无图产品的占位 */
+.pcard-noimg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}

@@ -69,8 +69,8 @@ export default function ProductsPage() {
           <h1 className="products-title">{pick(UI.title, lang)}</h1>
           <p className="products-sub">
             {lang === 'zh'
-              ? `${productCategories.length} 大系列、${allProducts.length} 款在产产品：假足、膝关节、下肢部件、髋关节、义肢机、美容件与原材料，均出自 AOSUO 自有工厂。`
-              : `${productCategories.length} product lines, ${allProducts.length} items in production — feet, knees, lower-limb parts, hip joints, workshop machines, cosmetics and raw materials, all made in AOSUO's own factory.`}
+              ? `${productCategories.length} 大系列、${allProducts.length} 款产品：假足、膝关节、下肢部件、髋关节、义肢机、美容件、原材料、矫形器与衬垫，覆盖从部件到整机的完整配套。`
+              : `${productCategories.length} product lines, ${allProducts.length} items — feet, knees, lower-limb parts, hip joints, workshop machines, cosmetics, raw materials, orthotics and liners.`}
           </p>
         </header>
 

@@ -436,3 +436,53 @@
     justify-content: center;
   }
 }
+
+/* 尺码 / 规格表（矫形系列） */
+.pd-table-wrap {
+  margin-top: 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.pd-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.pd-table th {
+  text-align: left;
+  font-weight: 500;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  color: var(--text-3);
+  background: #faf9f6;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.pd-table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line);
+  color: var(--text);
+  vertical-align: top;
+}
+
+.pd-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.pd-table td:first-child {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.pd-stage-empty {
+  font-size: 13px;
+  letter-spacing: 0.3em;
+  color: var(--text-3);
+  opacity: 0.5;
+}

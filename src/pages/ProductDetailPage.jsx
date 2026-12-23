@@ -30,6 +30,18 @@ const UI = {
   back: { zh: '返回产品中心', en: 'Back to Product Center' },
 };
 
+const SIZE_COLS = {
+  尺码: 'Size',
+  '高(CM)': 'Height (cm)',
+  '大腿围(CM)': 'Thigh circumference (cm)',
+  '小腿围(CM)': 'Calf circumference (cm)',
+  '下口内直径(CM)': 'Lower opening Ø (cm)',
+  '上口内直径(CM)': 'Upper opening Ø (cm)',
+  '上腿围(CM)': 'Upper circumference (cm)',
+  '腿肚围长(CM)': 'Calf length (cm)',
+  规格: 'Specification',
+};
+
 export default function ProductDetailPage() {
   const { slug } = useParams();
   const { lang } = useLang();
@@ -58,8 +70,9 @@ export default function ProductDetailPage() {
 
   const cat = productCategories.find((c) => c.id === product.cat);
   const catLabel = cat ? pick(cat, lang) : product.cat;
-  const images = product.images && product.images.length ? product.images : [product.image];
+  const images = (product.images && product.images.length ? product.images : [product.image]).filter(Boolean);
   const specs = product.specs || [];
+  const sizes = product.sizes;
   const name = lang === 'zh' ? product.zh : product.en;
   const altName = lang === 'zh' ? product.en : product.zh;
 
@@ -87,7 +100,11 @@ export default function ProductDetailPage() {
                 <i />
                 {catLabel}
               </span>
-              <img src={images[idx]} alt={name} />
+              {images.length > 0 ? (
+                <img src={images[Math.min(idx, images.length - 1)]} alt={name} />
+              ) : (
+                <span className="pd-stage-empty">AOSUO</span>
+              )}
             </div>
             {images.length > 1 && (
               <div className="pd-thumbs">
@@ -126,7 +143,36 @@ export default function ProductDetailPage() {
               </span>
             </div>
 
-            {specs.length > 0 ? (
+            {sizes && sizes.rows && sizes.rows.length > 0 ? (
+              <>
+                <div className="pd-specs-head">
+                  <h2>{pick(UI.specs, lang)}</h2>
+                  <span>
+                    {sizes.rows.length} {pick(UI.specsCount, lang)}
+                  </span>
+                </div>
+                <div className="pd-table-wrap">
+                  <table className="pd-table">
+                    <thead>
+                      <tr>
+                        {sizes.cols.map((c, i) => (
+                          <th key={i}>{lang === 'en' ? SIZE_COLS[c] || c : c}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {sizes.rows.map((row, ri) => (
+                        <tr key={ri}>
+                          {row.map((v, ci) => (
+                            <td key={ci}>{v}</td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            ) : specs.length > 0 ? (
               <>
                 <div className="pd-specs-head">
                   <h2>{pick(UI.specs, lang)}</h2>

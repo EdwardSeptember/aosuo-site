@@ -11,7 +11,11 @@ export default function ProductCard({ product, showCat = true }) {
     <Link to={`/products/${product.id}`} className="pcard" aria-label={product.zh}>
       <span className="pcard-media">
         {showCat && <span className="pcard-cat">{catLabel}</span>}
-        <img src={product.image} alt={product.zh} loading="lazy" decoding="async" />
+        {product.image ? (
+          <img src={product.image} alt={product.zh} loading="lazy" decoding="async" />
+        ) : (
+          <span className="pcard-noimg">AOSUO</span>
+        )}
       </span>
       <span className="pcard-body">
         <span className="pcard-name">{lang === 'zh' ? product.zh : product.en}</span>
