@@ -1,4 +1,5 @@
 import { orthoticsProducts } from "./orthotics";
+import { linerProducts } from "./liner";
 
 // 产品中心数据 —— 抓取自 AOSUO 中文站（cn.prosthetic-as.com）的七个分类，共 225 款；另并入矫形系列（orthotics.js，131 款）。
 // 字段：id / cat（所属系列）/ zh 中文名 / en 英文名 / model 型号 / image 主图 / images 详情图 / specs 参数表
@@ -12,10 +13,12 @@ export const productCategories = [
   { id: "cosmetics", zh: "假肢美容", en: "Prosthetic Cosmetics", count: 22 },
   { id: "raw-materials", zh: "假肢原材料", en: "Raw Materials", count: 15 },
   { id: "orthotics", zh: "矫形", en: "Orthotics", count: 131 },
+  { id: "liner", zh: "衬垫", en: "Liners", count: 83 },
 ];
 
 export const allProducts = [
   ...orthoticsProducts,
+  ...linerProducts,
   {
     id: "split-toe-carbon-fiber-foot",
     cat: "prosthetic-feet",
