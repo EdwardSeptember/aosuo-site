@@ -40,6 +40,8 @@ const SIZE_COLS = {
   '上腿围(CM)': 'Upper circumference (cm)',
   '腿肚围长(CM)': 'Calf length (cm)',
   规格: 'Specification',
+  '测量围度 (cm)': 'Measured size (cm)',
+  货号: 'Part No.',
 };
 
 export default function ProductDetailPage() {
@@ -170,6 +172,7 @@ export default function ProductDetailPage() {
                       ))}
                     </tbody>
                   </table>
+                  {sizes.note && <p className="pd-table-note">{sizes.note}</p>}
                 </div>
               </>
             ) : specs.length > 0 ? (

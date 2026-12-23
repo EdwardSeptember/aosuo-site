@@ -486,3 +486,13 @@
   color: var(--text-3);
   opacity: 0.5;
 }
+
+.pd-table-note {
+  margin: 0;
+  padding: 10px 14px;
+  font-size: 12px;
+  color: var(--text-3);
+  background: #faf9f6;
+  border-top: 1px solid var(--line);
+  letter-spacing: 0.02em;
+}
