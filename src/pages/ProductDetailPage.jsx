@@ -11,6 +11,7 @@ const UI = {
   products: { zh: '产品中心', en: 'Product Center' },
   model: { zh: '型号', en: 'Model' },
   specs: { zh: '技术参数', en: 'Specifications' },
+  sizes: { zh: '尺码表', en: 'Size chart' },
   specsCount: { zh: '项', en: 'items' },
   cert: { zh: 'ISO 9001 · ISO 13485 · CE · TÜV 现场认证', en: 'ISO 9001 · ISO 13485 · CE · TÜV field certified' },
   quote: { zh: '获取报价', en: 'Request quote' },
@@ -145,10 +146,29 @@ export default function ProductDetailPage() {
               </span>
             </div>
 
-            {sizes && sizes.rows && sizes.rows.length > 0 ? (
+            {specs.length > 0 && (
               <>
                 <div className="pd-specs-head">
                   <h2>{pick(UI.specs, lang)}</h2>
+                  <span>
+                    {specs.length} {pick(UI.specsCount, lang)}
+                  </span>
+                </div>
+                <dl className="pd-specs">
+                  {specs.map((row, i) => (
+                    <div className="pd-spec" key={`${row.en[0]}-${i}`}>
+                      <dt>{pick({ zh: row.zh[0], en: row.en[0] }, lang)}</dt>
+                      <dd>{pick({ zh: row.zh[1], en: row.en[1] }, lang)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </>
+            )}
+
+            {sizes && sizes.rows && sizes.rows.length > 0 && (
+              <>
+                <div className={`pd-specs-head${specs.length > 0 ? ' pd-specs-head-sub' : ''}`}>
+                  <h2>{pick(UI.sizes, lang)}</h2>
                   <span>
                     {sizes.rows.length} {pick(UI.specsCount, lang)}
                   </span>
@@ -175,24 +195,9 @@ export default function ProductDetailPage() {
                   {sizes.note && <p className="pd-table-note">{sizes.note}</p>}
                 </div>
               </>
-            ) : specs.length > 0 ? (
-              <>
-                <div className="pd-specs-head">
-                  <h2>{pick(UI.specs, lang)}</h2>
-                  <span>
-                    {specs.length} {pick(UI.specsCount, lang)}
-                  </span>
-                </div>
-                <dl className="pd-specs">
-                  {specs.map((row, i) => (
-                    <div className="pd-spec" key={`${row.en[0]}-${i}`}>
-                      <dt>{pick({ zh: row.zh[0], en: row.en[0] }, lang)}</dt>
-                      <dd>{pick({ zh: row.zh[1], en: row.en[1] }, lang)}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </>
-            ) : (
+            )}
+
+            {specs.length === 0 && !(sizes && sizes.rows && sizes.rows.length > 0) && (
               <p className="pd-nospec">{pick(UI.nospec, lang)}</p>
             )}
 

@@ -496,3 +496,7 @@
   border-top: 1px solid var(--line);
   letter-spacing: 0.02em;
 }
+
+.pd-specs-head-sub {
+  margin-top: 34px;
+}
