@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 2,
+  "siteId": "hn2t4yknmwhco19t",
+  "siteIdSyncStatus": "synced",
+  "name": "aosuo-site",
+  "kind": "react-vite",
+  "devCommand": "vite",
+  "buildCommand": "vite build",
+  "outputDir": "dist",
+  "entry": "index.html",
+  "databaseUrl": "",
+  "createdBy": "accio-site-builder",
+  "createdAt": "2026-12-22T07:40:37.410Z"
+}

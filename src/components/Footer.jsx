@@ -1,0 +1,60 @@
+import { Link } from 'react-router-dom';
+import { useLang, pick } from '../context/LanguageContext';
+import { BRAND, footer, links } from '../data';
+
+export default function Footer() {
+  const { lang } = useLang();
+
+  return (
+    <footer className="footer">
+      <div className="footer-inner">
+        <div className="footer-grid">
+          <div className="footer-col footer-brand">
+            <p className="footer-brand-name">{BRAND}</p>
+            <p className="footer-desc">{pick(footer.desc, lang)}</p>
+          </div>
+
+          <div className="footer-col">
+            <h3>{pick(footer.productsTitle, lang)}</h3>
+            {footer.products.map((item) => (
+              <Link key={item.label.en} to={item.to}>
+                {pick(item.label, lang)}
+              </Link>
+            ))}
+          </div>
+
+          <div className="footer-col">
+            <h3>{pick(footer.companyTitle, lang)}</h3>
+            {footer.company.map((item) => (
+              <Link key={item.label.en} to={item.to}>
+                {pick(item.label, lang)}
+              </Link>
+            ))}
+          </div>
+
+          <div className="footer-col">
+            <h3>{pick(footer.contactTitle, lang)}</h3>
+            <p>
+              {pick(footer.tradingLabel, lang)}：{footer.trading}
+            </p>
+            <p>
+              {pick(footer.factoryLabel, lang)}：{footer.factory}
+            </p>
+            <p>
+              {pick(footer.emailLabel, lang)}：
+              <a href={`mailto:${links.email}`}>{footer.email}</a>
+            </p>
+            <p>
+              {pick(footer.whatsappLabel, lang)}：
+              <a href={links.whatsapp} target="_blank" rel="noreferrer">
+                {footer.whatsapp}
+              </a>
+            </p>
+          </div>
+        </div>
+
+        <p className="footer-legal">{pick(footer.legal, lang)}</p>
+      </div>
+    </footer>
+  );
+}

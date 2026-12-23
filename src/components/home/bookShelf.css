@@ -1,0 +1,617 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap');
+
+/* ============ AOSUO 3D 桌面陈列书架 ============ */
+
+.shelf-section {
+  position: relative;
+  background: #ececeb;
+  padding: 96px 0 72px;
+  overflow: hidden;
+}
+
+.shelf-head {
+  text-align: center;
+  margin-bottom: 40px;
+  padding: 0 24px;
+}
+
+.shelf-eyebrow {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #6e6e73;
+  margin-bottom: 16px;
+}
+
+.shelf-title {
+  font-family: 'Playfair Display', 'Noto Serif SC', Georgia, 'Times New Roman', serif;
+  font-weight: 600;
+  font-size: clamp(40px, 6vw, 68px);
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+  color: #141414;
+}
+
+/* ---- 3D 展台 ---- */
+.shelf-stage-wrap {
+  position: relative;
+  overflow: visible;
+}
+
+.shelf-stage {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 470px;
+  perspective: 1500px;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+
+.cover-art img.cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0.92;
+}
+
+/* 真实产品图：放进纸白色小画框，白底照片用 multiply 融进纸面 */
+.cover-art.has-photo {
+  margin: 12px 0 14px;
+  padding: 0;
+  background: #f4f3ef;
+  border-radius: 2px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+
+.cover-art.has-photo img.cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 1;
+  padding: 8px;
+  mix-blend-mode: multiply;
+}
+
+.shelf-stage:active {
+  cursor: grabbing;
+}
+
+.shelf-3d {
+  position: absolute;
+  left: 50%;
+  top: 96px;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
+}
+
+/* ---- 书本槽位（负责位移 / 旋转，带缓动；以书脊为轴，封面向后摆开） ---- */
+.book-slot {
+  position: absolute;
+  left: calc(var(--w) / -2);
+  top: 0;
+  width: var(--w);
+  height: var(--h);
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+/* ---- 3D 书本主体（负责视差微倾） ---- */
+.book3d {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--w);
+  height: var(--h);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transition: transform 0.18s ease-out;
+}
+
+.book3d .face {
+  position: absolute;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.book3d .cover {
+  left: 0;
+  top: 0;
+  width: var(--w);
+  height: var(--h);
+  transform: translateZ(calc(var(--t) / 2));
+  background: var(--c);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.book3d .back {
+  left: 0;
+  top: 0;
+  width: var(--w);
+  height: var(--h);
+  transform: rotateY(180deg) translateZ(calc(var(--t) / 2));
+  background: var(--c-dark);
+}
+
+.book3d .edge-left {
+  left: calc(var(--t) / -2);
+  top: 0;
+  width: var(--t);
+  height: var(--h);
+  transform: rotateY(-90deg);
+  background: var(--c-dark);
+}
+
+.book3d .edge-right {
+  left: calc(var(--w) - var(--t) / 2);
+  top: 0;
+  width: var(--t);
+  height: var(--h);
+  transform: rotateY(90deg);
+  background: #f4f3ef;
+}
+
+.book3d.flipped .edge-left {
+  background: #f4f3ef;
+}
+
+.book3d.flipped .edge-right {
+  background: var(--c-dark);
+}
+
+/* 纸页切口 */
+.pages-texture {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    #f4f3ef 0px,
+    #f4f3ef 2px,
+    #e9e8e3 3px
+  );
+}
+
+/* 书脊标题 */
+.spine-title {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 22px;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.book3d.flipped .spine-title {
+  transform: rotate(180deg);
+}
+
+.spine-index {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 18px;
+  text-align: center;
+  font-family: var(--font-sans);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* ---- 封面排版 ---- */
+.cover-inner {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 22px 20px 20px;
+}
+
+.cover-brand {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.cover-art {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 0;
+}
+
+.cover-art svg {
+  width: 118px;
+  height: 138px;
+  opacity: 0.9;
+}
+
+.cover-meta {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.cover-num {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 40px;
+  line-height: 0.9;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.cover-title {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.78);
+  text-align: right;
+  max-width: 96px;
+  line-height: 1.35;
+}
+
+/* ---- 桌面 / 展台 ---- */
+.shelf-floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 24px;
+  height: 40px;
+  pointer-events: none;
+}
+
+.book-shadow {
+  position: absolute;
+  top: 4px;
+  transform: translateX(-50%);
+  width: 180px;
+  height: 26px;
+  border-radius: 50%;
+  background: rgba(20, 20, 22, 0.12);
+  filter: blur(14px);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), left 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.book-shadow.is-selected {
+  background: rgba(20, 20, 22, 0.17);
+  width: 210px;
+  filter: blur(16px);
+}
+
+.shelf-desk {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 42px;
+  background: linear-gradient(
+    to bottom,
+    #e2e2df 0%,
+    #dcdcd8 60%,
+    #d6d6d2 100%
+  );
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+/* ---- 控制器 ---- */
+.shelf-controls {
+  position: relative;
+  margin-top: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+}
+
+.shelf-arrow {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(20, 20, 22, 0.16);
+  border-radius: 50%;
+  background: transparent;
+  color: #141414;
+  font-size: 18px;
+  line-height: 1;
+  transition: background 0.25s var(--ease), color 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+
+.shelf-arrow:hover {
+  background: #141414;
+  color: #fff;
+  border-color: #141414;
+}
+
+.shelf-pager {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pager-item {
+  min-width: 28px;
+  height: 28px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  border: none;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: #8a8a8e;
+  transition: color 0.25s var(--ease);
+}
+
+.pager-item:hover {
+  color: #141414;
+}
+
+.pager-item.active {
+  color: #141414;
+  font-weight: 700;
+}
+
+.pager-dash {
+  color: #b9b9b6;
+  font-size: 12px;
+  margin: 0 2px;
+}
+
+.shelf-hint {
+  text-align: center;
+  margin-top: 20px;
+  font-family: var(--font-sans);
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #9a9a97;
+}
+
+/* ============ 详情沉浸页 ============ */
+.shelf-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  animation: drawer-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes drawer-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.drawer-top {
+  padding: 26px 40px;
+}
+
+.drawer-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: none;
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+  transition: color 0.25s var(--ease);
+}
+
+.drawer-back:hover {
+  color: #fff;
+}
+
+.drawer-body {
+  flex: 1;
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 10px 48px 64px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 56px;
+}
+
+.drawer-book {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1300px;
+  min-height: 420px;
+}
+
+.drawer-book .book3d {
+  transform: rotateX(5deg) rotateY(-26deg) scale(1.55);
+  transition: none;
+}
+
+.drawer-info {
+  color: #fff;
+  max-width: 460px;
+}
+
+.drawer-num {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 15px;
+  letter-spacing: 0.18em;
+  color: rgba(255, 255, 255, 0.6);
+  margin-bottom: 22px;
+}
+
+.drawer-title-zh {
+  font-family: 'Noto Serif SC', 'PingFang SC', serif;
+  font-size: 44px;
+  font-weight: 600;
+  line-height: 1.12;
+  margin-bottom: 10px;
+}
+
+.drawer-title-en {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 15px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+  margin-bottom: 28px;
+}
+
+.drawer-summary {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.82);
+  margin-bottom: 30px;
+}
+
+.drawer-specs-label {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+  margin-bottom: 14px;
+}
+
+.drawer-specs {
+  list-style: none;
+  margin: 0 0 34px;
+  padding: 0;
+}
+
+.drawer-specs li {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.88);
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.drawer-specs li:first-child {
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.drawer-actions {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+
+.drawer-pdf {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.75);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  transition: color 0.25s var(--ease);
+}
+
+.drawer-pdf:hover {
+  color: #fff;
+}
+
+.drawer-pdf.is-pending {
+  text-decoration: none;
+  color: rgba(255, 255, 255, 0.42);
+  cursor: default;
+}
+
+.drawer-quote {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 26px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff;
+  background: transparent;
+  transition: background 0.25s var(--ease), color 0.25s var(--ease);
+}
+
+.drawer-quote:hover {
+  background: #fff;
+  color: #141414;
+}
+
+/* ---- 响应式 ---- */
+@media (max-width: 860px) {
+  .shelf-section {
+    padding: 72px 0 60px;
+  }
+  .shelf-desk {
+    height: 34px;
+  }
+  .drawer-body {
+    grid-template-columns: 1fr;
+    gap: 24px;
+    padding: 8px 24px 48px;
+    overflow-y: auto;
+  }
+  .drawer-book {
+    min-height: 300px;
+  }
+  .drawer-book .book3d {
+    transform: rotateX(5deg) rotateY(-26deg) scale(1.15);
+  }
+  .drawer-title-zh {
+    font-size: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-slot,
+  .book3d,
+  .book-shadow {
+    transition: none !important;
+  }
+  .shelf-drawer {
+    animation: none;
+    opacity: 1;
+  }
+}
