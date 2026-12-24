@@ -547,3 +547,17 @@
   text-transform: uppercase;
   color: var(--text-3);
 }
+
+/* ---------- 卡片单价（后台填了价格才出现） ---------- */
+.pcard-price {
+  margin-left: auto;
+  margin-right: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--accent-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pcard-foot-group .pcard-price { margin-left: 0; margin-right: 0; }
+

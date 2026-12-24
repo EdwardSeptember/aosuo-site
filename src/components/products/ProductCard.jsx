@@ -23,6 +23,20 @@ export default function ProductCard({ product, variants, showCat = true }) {
 
   const vlist = variants && variants.length > 1 ? variants : null;
 
+  // 合并卡片的价格：显示各材质里最低的已填单价（多材质价差大，用「起」更真实）
+  const priceInfo = (() => {
+    const list = vlist || [product];
+    const priced = list.filter((v) => v.price && Number(v.price.amount) > 0);
+    if (!priced.length) return null;
+    const min = priced.reduce((a, b) => (Number(b.price.amount) < Number(a.price.amount) ? b : a));
+    return {
+      text: `${min.price.currency === 'USD' ? '$' : `${min.price.currency} `}${Number(min.price.amount).toFixed(2)}`,
+      prefix: list.length > 1 ? (lang === 'zh' ? '起 ' : 'from ') : '',
+    };
+  })();
+
+  const priceText = priceInfo ? `${priceInfo.prefix}${priceInfo.text}` : null;
+
   if (!vlist) {
     return (
       <Link to={`/products/${product.id}`} className="pcard" aria-label={product.zh}>
@@ -32,6 +46,7 @@ export default function ProductCard({ product, variants, showCat = true }) {
           <span className="pcard-en">{lang === 'zh' ? product.en : product.zh}</span>
           <span className="pcard-foot">
             {product.model ? <span className="pcard-model">{product.model}</span> : <span />}
+            {priceText ? <span className="pcard-price">{priceText}</span> : null}
             <span className="pcard-arrow" aria-hidden="true">
               &rarr;
             </span>
@@ -54,6 +69,7 @@ export default function ProductCard({ product, variants, showCat = true }) {
         </Link>
         <div className="pcard-foot pcard-foot-group">
           <span className="pcard-model">{base}</span>
+          {priceText ? <span className="pcard-price">{priceText}</span> : null}
           <span className="pcard-mats" role="group" aria-label={lang === 'zh' ? '选择材质' : 'Choose a material'}>
             {vlist.map((v) => {
               const sm = splitModel(v.model);
