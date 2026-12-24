@@ -8,6 +8,7 @@ import ProductsPage from './pages/ProductsPage';
 import ProductDetailPage from './pages/ProductDetailPage';
 import AboutPage from './pages/AboutPage';
 import ContactPage from './pages/ContactPage';
+import AdminDock from './components/admin/AdminDock';
 
 const PAGES = {
   about: { title: { zh: '关于 AOSUO', en: 'About AOSUO' }, subtitle: { zh: '内容建设中。', en: 'Content coming soon.' } },
@@ -30,6 +31,7 @@ export default function App() {
           </Routes>
         </main>
         <Footer />
+        <AdminDock />
       </BrowserRouter>
     </LanguageProvider>
   );

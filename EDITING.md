@@ -101,3 +101,13 @@ git push
 - GitHub 仓库右上角 **Actions 没有**、但 Cloudflare 控制台 → Workers 和 Pages → `aosuo-site` → Deployments 里能看到新的一次构建成功；
 - 打开 https://aosuo-site.edward-aosuo.workers.dev/products 刷新看效果；
 - 没生效先等 2 分钟，再强制刷新（Ctrl+F5）。
+
+---
+
+## 七、网页右下角的管理入口（不用碰代码）
+
+页面右下角有个「登录」按钮：用 GitHub 令牌登录后可以直接改**型号、主图**，也能**新增 / 删除产品**，改动会以一次提交写回仓库并自动上线（1–2 分钟）。
+
+- 令牌：GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token，Repository access 只选 `aosuo-site`，Contents 权限选 Read and write。
+- 令牌只存在浏览器本地（localStorage），换电脑或清缓存后重新粘贴一次即可。
+- 删除产品会从 `src/data/*.js` 里移除那一块；新增产品统一追加到 `src/data/products.js` 末尾，图片存到 `public/assets/images/catalog/`。
