@@ -379,7 +379,7 @@ export default function AdminDock() {
             <input
               className="admin-input"
               type="password"
-              inputMode="numeric"
+              autoComplete="current-password"
               autoFocus
               placeholder="请输入管理密码"
               value={tokenInput}
