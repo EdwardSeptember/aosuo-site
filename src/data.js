@@ -55,26 +55,6 @@ export const products = [
   }
 ];
 
-export const craft = {
-  eyebrow: { zh: '工艺与制造', en: 'Craft & Manufacturing' },
-  title: { zh: '把一件部件，做到看不见的耐心。', en: 'The patience you never see, in every part.' },
-  body: [
-    {
-      zh: '碳纤的铺层方向与层数，决定了一条脚板回弹的“脾气”。我们把每一档刚度固化成工艺文件，再用恒温固化与 CNC 加工，保证每一片的差异足够小。',
-      en: 'Fibre orientation and ply count decide how a foot returns energy. We fix every stiffness grade in process documents, then rely on controlled curing and CNC finishing to keep variation small.'
-    },
-    {
-      zh: '与皮肤长期接触的部件，只用可拆洗、可更换的材料。衬垫、脚套、绑带都是独立物料，售后可以单独补件。',
-      en: 'Anything that lives against skin is removable and replaceable. Liners, shells and straps are separate parts, so after-sales can replace just one piece.'
-    }
-  ],
-  image: '/assets/images/hero-knee.jpg',
-  capabilities: [
-    { title: { zh: 'CNC 精密加工', en: 'CNC Precision' }, body: { zh: '多轴数控加工金属承力件，公差控制在丝级，保证同型号一致。', en: 'Multi-axis CNC machining of load parts to tight tolerances for piece-to-piece consistency.' } },
-    { title: { zh: '碳纤层压', en: 'Carbon Lamination' }, body: { zh: '按刚度铺层，恒温固化，让回弹曲线可复现。', en: 'Layup by stiffness grade with controlled curing for repeatable return curves.' } },
-    { title: { zh: '厂内检测', en: 'In-house Testing' }, body: { zh: '静载、循环疲劳与防护等级验证，出厂前要能说出每一件的参数。', en: 'Static load, cyclic fatigue and IP validation before anything ships.' } }
-  ]
-};
 
 export const cta = {
   title: { zh: '下一步，交给我们。', en: 'Let us take the next step.' },
