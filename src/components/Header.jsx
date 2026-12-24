@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { useLang, pick } from '../context/LanguageContext';
-import { BRAND, nav } from '../data';
+import { nav } from '../data';
 
 export default function Header() {
   const { lang, setLang } = useLang();
@@ -17,8 +17,12 @@ export default function Header() {
   return (
     <header className={`header${scrolled ? ' scrolled' : ''}`}>
       <div className="header-inner">
-        <Link to="/" className="brand">
-          {BRAND}
+        <Link to="/" className="brand" aria-label="Edward Prosthetics &amp; Orthotics">
+          <img
+            className="brand-logo"
+            src="/assets/images/brand/edward-lockup.png"
+            alt="Edward Prosthetics &amp; Orthotics"
+          />
         </Link>
 
         <nav className="nav" aria-label="Primary">
