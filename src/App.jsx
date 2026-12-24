@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { LanguageProvider } from './context/LanguageContext';
+import { QuoteCartProvider } from './context/QuoteCartContext';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import HomePage from './pages/HomePage';
@@ -8,6 +9,8 @@ import ProductsPage from './pages/ProductsPage';
 import ProductDetailPage from './pages/ProductDetailPage';
 import AboutPage from './pages/AboutPage';
 import ContactPage from './pages/ContactPage';
+import QuotePage from './pages/QuotePage';
+import QuoteDock from './components/quote/QuoteDock';
 import AdminDock from './components/admin/AdminDock';
 
 const PAGES = {
@@ -18,7 +21,8 @@ const PAGES = {
 export default function App() {
   return (
     <LanguageProvider>
-      <BrowserRouter>
+      <QuoteCartProvider>
+        <BrowserRouter>
         <Header />
         <main>
           <Routes>
@@ -27,12 +31,15 @@ export default function App() {
             <Route path="/products/:slug" element={<ProductDetailPage />} />
             <Route path="/about" element={<AboutPage />} />
             <Route path="/contact" element={<ContactPage />} />
+            <Route path="/quote" element={<QuotePage />} />
             <Route path="*" element={<SimplePage title={{ zh: '404', en: '404' }} subtitle={{ zh: '页面未找到', en: 'Page not found' }} />} />
           </Routes>
         </main>
         <Footer />
+        <QuoteDock />
         <AdminDock />
       </BrowserRouter>
+      </QuoteCartProvider>
     </LanguageProvider>
   );
 }

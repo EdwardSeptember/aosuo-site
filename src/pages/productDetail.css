@@ -290,7 +290,7 @@
   align-items: center;
   gap: 12px;
   flex-wrap: wrap;
-  margin-top: 34px;
+  margin-top: 22px;
 }
 
 .pd-btn {
@@ -329,7 +329,7 @@
 }
 
 .pd-note {
-  margin-top: 20px;
+  margin-top: 16px;
   font-size: 12.5px;
   line-height: 1.65;
   color: var(--text-3);

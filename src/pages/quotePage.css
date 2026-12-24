@@ -1,0 +1,366 @@
+/* ============ /quote 报价单页 ============ */
+
+.ql-page {
+  padding: 104px 0 100px;
+  background: var(--bg);
+}
+
+.ql-wrap { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+
+.ql-crumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 26px;
+  font-size: 12.5px;
+  color: var(--text-3);
+}
+
+.ql-crumb a { color: var(--text-3); }
+.ql-crumb a:hover { color: var(--text); }
+.ql-crumb span[aria-hidden] { opacity: 0.45; }
+.ql-crumb .current { color: var(--text-2); }
+
+.ql-head h1 {
+  margin: 0;
+  font-size: clamp(28px, 3.2vw, 40px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.14;
+}
+
+.ql-head p {
+  margin: 12px 0 0;
+  max-width: 560px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text-3);
+}
+
+.ql-grid {
+  display: grid;
+  grid-template-columns: 420px minmax(0, 1fr);
+  gap: 36px;
+  align-items: start;
+  margin-top: 34px;
+}
+
+/* ---------- 表单 ---------- */
+.ql-form {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 26px 24px 24px;
+}
+
+.ql-form h2 {
+  margin: 0 0 18px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.ql-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+
+.ql-field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.ql-field > span { font-size: 12px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ql-field > span em { font-style: normal; color: #b4432f; margin-left: 3px; }
+
+.ql-field input,
+.ql-field select,
+.ql-field textarea {
+  width: 100%;
+  border: 1px solid rgba(20, 20, 22, 0.16);
+  border-radius: 10px;
+  background: #fff;
+  font-family: inherit;
+  font-size: 13.5px;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+.ql-field input,
+.ql-field select { height: 42px; padding: 0 12px; }
+
+.ql-field select { appearance: auto; cursor: pointer; }
+
+.ql-field textarea { padding: 10px 12px; resize: vertical; line-height: 1.55; }
+
+.ql-field input:focus,
+.ql-field select:focus,
+.ql-field textarea:focus {
+  border-color: var(--text);
+  box-shadow: 0 0 0 3px rgba(27, 27, 29, 0.06);
+}
+
+.ql-field-full { margin-bottom: 14px; }
+
+.ql-err {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fdf3f0;
+  border: 1px solid #f3d5cc;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #a33a22;
+}
+
+.ql-actions { display: flex; flex-direction: column; gap: 10px; }
+
+.ql-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 46px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: background 0.25s var(--ease), color 0.25s var(--ease), border-color 0.25s var(--ease), opacity 0.2s var(--ease);
+}
+
+.ql-btn.primary { background: #1b1b1d; color: #fff; }
+.ql-btn.primary:hover:not(:disabled) { background: var(--accent-2); }
+.ql-btn.primary:disabled { opacity: 0.55; cursor: default; }
+
+.ql-btn.line { background: transparent; border: 1px solid rgba(20, 20, 22, 0.18); color: var(--text); }
+.ql-btn.line:hover { border-color: var(--text); }
+
+.ql-mail-link {
+  align-self: center;
+  font-size: 12px;
+  color: var(--text-3);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ql-mail-link:hover { color: var(--text); }
+
+.ql-hint {
+  margin: 14px 0 0;
+  font-size: 11.5px;
+  line-height: 1.65;
+  color: var(--text-3);
+}
+
+/* ---------- A4 预览 ---------- */
+.ql-preview { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+
+.ql-preview-label {
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.ql-sheet {
+  width: 100%;
+  max-width: 780px;
+  aspect-ratio: 1 / 1.414;
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.1);
+  padding: 46px 48px 40px;
+  display: flex;
+  flex-direction: column;
+  color: var(--text);
+}
+
+.ql-sheet-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding-bottom: 20px;
+  border-bottom: 2px solid var(--text);
+}
+
+.ql-brand-name { font-size: 22px; font-weight: 700; letter-spacing: 0.16em; }
+.ql-brand-sub { margin-top: 4px; font-size: 10.5px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-3); }
+
+.ql-sheet-title .ql-t { font-size: 15px; font-weight: 600; letter-spacing: 0.26em; text-transform: uppercase; text-align: right; }
+
+.ql-sheet-info {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 30px;
+  margin: 0;
+  padding: 18px 0 20px;
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
+.ql-info-col { display: grid; gap: 5px; align-content: start; }
+.ql-info-row { display: flex; gap: 8px; }
+.ql-info-row dt { flex: 0 0 96px; color: var(--text-3); white-space: nowrap; }
+.ql-info-row dd { margin: 0; flex: 1; min-width: 0; font-weight: 500; word-break: break-word; }
+.ql-info-row dd b { font-weight: 600; }
+
+.ql-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+
+.ql-table th {
+  text-align: left;
+  padding: 0 8px 9px;
+  border-bottom: 1px solid var(--text);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+
+.ql-table td { padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.45; }
+
+.ql-table th:first-child,
+.ql-table td:first-child { padding-left: 0; width: 26px; }
+
+.ql-table th:last-child,
+.ql-table td:last-child { padding-right: 0; text-align: right; white-space: nowrap; }
+
+.ql-table .r { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ql-table td:nth-child(3) { white-space: nowrap; }
+.ql-table td:nth-child(4) { min-width: 92px; }
+.ql-table th:nth-child(2) { width: 34%; }
+.ql-pn { font-weight: 600; }
+.ql-pe { margin-top: 1px; font-size: 10.5px; color: var(--text-3); }
+.ql-tbd { color: var(--text-3); font-style: italic; font-weight: 400; }
+
+.ql-sheet-bottom {
+  margin-top: auto;
+  padding-top: 18px;
+  display: grid;
+  grid-template-columns: 1fr 236px;
+  gap: 20px;
+  align-items: start;
+}
+
+.ql-terms { font-size: 10px; line-height: 1.65; color: var(--text-3); }
+.ql-terms b { display: block; margin-bottom: 5px; font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-2); }
+.ql-terms ul { margin: 0; padding-left: 14px; }
+
+.ql-totals { border-top: 1px solid var(--text); padding-top: 10px; font-size: 11.5px; }
+.ql-tot-row { display: flex; justify-content: space-between; padding: 5px 0; color: var(--text-2); }
+.ql-tot-row.grand { border-top: 1px solid var(--line); margin-top: 5px; padding-top: 9px; font-size: 12.5px; font-weight: 600; color: var(--text); }
+.ql-tot-row.grand .ql-tbd { font-weight: 400; }
+
+.ql-sheet-foot {
+  margin-top: 22px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  color: var(--text-3);
+}
+
+/* ---------- 空状态 / 提交成功 ---------- */
+.ql-empty,
+.ql-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 90px 20px 40px;
+  text-align: center;
+}
+
+.ql-empty h1,
+.ql-done h1 { margin: 0; font-size: 30px; font-weight: 600; letter-spacing: -0.02em; }
+.ql-empty p,
+.ql-done p { margin: 0 0 12px; max-width: 420px; font-size: 13.5px; line-height: 1.65; color: var(--text-3); }
+
+.ql-done-badge {
+  width: 52px;
+  height: 52px;
+  margin-bottom: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  display: grid;
+  place-items: center;
+}
+
+.ql-done-no {
+  margin: 0 0 20px !important;
+  padding: 10px 18px;
+  border: 1px dashed rgba(20, 20, 22, 0.22);
+  border-radius: 10px;
+  font-size: 16px !important;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.ql-done-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1100px) {
+  .ql-grid { grid-template-columns: 1fr; gap: 26px; }
+  .ql-form { max-width: 560px; }
+}
+
+@media (max-width: 640px) {
+  .ql-page { padding: 88px 0 70px; }
+  .ql-wrap { padding: 0 20px; }
+  .ql-row { grid-template-columns: 1fr; }
+  .ql-sheet { aspect-ratio: auto; padding: 22px 18px 18px; }
+  .ql-sheet-info { grid-template-columns: 1fr; gap: 3px; font-size: 10px; }
+  .ql-table { font-size: 10px; }
+  .ql-table th:nth-child(4), .ql-table td:nth-child(4),
+  .ql-table th:nth-child(6), .ql-table td:nth-child(6) { display: none; }
+  .ql-sheet-bottom { grid-template-columns: 1fr; }
+  .ql-terms { order: 2; }
+}
+
+/* ---------- 打印：只输出报价单一张纸 ---------- */
+@media print {
+  @page { size: A4; margin: 12mm; }
+
+  html, body { background: #fff !important; }
+
+  .header,
+  .footer,
+  .admin-dock,
+  .quote-tab,
+  .quote-bar,
+  .quote-layer,
+  .quote-toast,
+  .ql-crumb,
+  .ql-head,
+  .ql-form-wrap,
+  #root > main > :not(.ql-page) { display: none !important; }
+
+  .ql-page { padding: 0 !important; background: #fff !important; }
+  .ql-wrap { max-width: none; padding: 0 !important; }
+  .ql-grid { display: block; margin: 0 !important; }
+  .ql-preview-label { display: none !important; }
+
+  .ql-sheet {
+    max-width: none;
+    width: 100%;
+    aspect-ratio: auto;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+
+  .ql-table { font-size: 10.5px; }
+  .ql-table tr { break-inside: avoid; }
+  .ql-table th:nth-child(4), .ql-table td:nth-child(4),
+  .ql-table th:nth-child(6), .ql-table td:nth-child(6) { display: table-cell !important; }
+  .ql-sheet-bottom { grid-template-columns: 1fr 220px; }
+
+  /* 提交成功页：打印时也保留成功提示 + 编号，便于留档 */
+  .ql-empty, .ql-done { padding: 0 !important; }
+  .ql-done-actions { display: none !important; }
+}

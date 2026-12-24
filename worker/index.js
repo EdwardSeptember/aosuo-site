@@ -26,12 +26,204 @@ const json = (data, status = 200) =>
     headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
   });
 
+/* ============================================================
+   B2B 询价单（Quote Cart）提交接口
+   POST /api/quote  —— 公开接口（不需要管理员密码），收到询价单后发邮件给销售邮箱
+   需要的机密：
+     RESEND_API_KEY   发信服务 Key（resend.com）
+     QUOTE_TO_EMAIL   收件邮箱（默认 edward@aosuo-prosthetic.com）
+     QUOTE_FROM_EMAIL 发件人（需与 Resend 已验证的域名一致，默认 "AOSUO Website <onboarding@resend.dev>"）
+   没有配 RESEND_API_KEY 时返回 503 { code: "MAIL_NOT_CONFIGURED" }，前端会退回用邮件客户端发送。
+   ============================================================ */
+
+const DEFAULT_TO = 'edward@aosuo-prosthetic.com';
+const MAX_ITEMS = 60;
+const MAX_QTY = 99999;
+
+const esc = (s) => String(s == null ? '' : s)
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+
+async function handleQuote(request, env) {
+  if (request.method === 'OPTIONS') {
+    return new Response(null, {
+      status: 204,
+      headers: {
+        'access-control-allow-origin': '*',
+        'access-control-allow-methods': 'POST, OPTIONS',
+        'access-control-allow-headers': 'content-type',
+      },
+    });
+  }
+  if (request.method !== 'POST') return json({ error: 'method not allowed' }, 405);
+
+  let body;
+  try {
+    body = await request.json();
+  } catch (e) {
+    return json({ error: '请求格式不正确' }, 400);
+  }
+  if (!body || typeof body !== 'object') return json({ error: '请求格式不正确' }, 400);
+
+  const company = str(body.company, 160);
+  const contact = str(body.contact, 120);
+  const email = str(body.email, 160);
+  const country = str(body.country, 80);
+  const notes = str(body.notes, 2000);
+  const no = str(body.no, 40) || `AOSUO-Q-${Date.now().toString(36).toUpperCase()}`;
+  const date = str(body.date, 20) || new Date().toISOString().slice(0, 10);
+  const lang = body.lang === 'en' ? 'en' : 'zh';
+
+  if (!company || !contact || !email) return json({ error: '请填写公司名称、联系人和邮箱' }, 400);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ error: '邮箱格式不正确' }, 400);
+
+  const rawItems = Array.isArray(body.items) ? body.items.slice(0, MAX_ITEMS) : [];
+  const items = rawItems
+    .map((it) => {
+      if (!it || typeof it !== 'object') return null;
+      const qty = Math.floor(Number(it.qty));
+      const name = str(it.zh || it.en || it.id, 200);
+      if (!name) return null;
+      return {
+        idx: Number(it.idx) || 0,
+        zh: str(it.zh, 200),
+        en: str(it.en, 200),
+        model: str(it.model, 80),
+        spec: str(it.spec, 120),
+        qty: Number.isFinite(qty) && qty > 0 ? Math.min(qty, MAX_QTY) : 1,
+      };
+    })
+    .filter(Boolean);
+
+  if (!items.length) return json({ error: '询价单是空的' }, 400);
+
+  if (!env.RESEND_API_KEY) {
+    return json({ error: '邮件服务尚未配置（RESEND_API_KEY）', code: 'MAIL_NOT_CONFIGURED' }, 503);
+  }
+
+  const L = lang === 'en'
+    ? { no: 'Quote No.', date: 'Date', company: 'Company', contact: 'Contact', email: 'Email', country: 'Country', notes: 'Notes',
+        cols: ['#', 'Product', 'Model', 'Spec', 'Qty', 'Unit Price', 'Subtotal'], tbd: 'TBD', tbdLong: 'TBD / 待核价',
+        totalQty: 'Total qty', total: 'Total', title: 'New quote request', sub: 'Submitted from the AOSUO website' }
+    : { no: '报价编号', date: '日期', company: '公司', contact: '联系人', email: '邮箱', country: '国家/地区', notes: '备注',
+        cols: ['#', '产品', '型号', '规格', '数量', '单价', '小计'], tbd: '待核价', tbdLong: '待核价 / TBD',
+        totalQty: '合计数量', total: '总价', title: '新的询价单', sub: '来自 AOSUO 官网询价单模块' };
+
+  const totalQty = items.reduce((s, it) => s + it.qty, 0);
+
+  const rowsHtml = items.map((it) => `
+      <tr>
+        <td style="padding:8px 6px;border-bottom:1px solid #e7e5e0;vertical-align:top">${it.idx || ''}</td>
+        <td style="padding:8px 6px;border-bottom:1px solid #e7e5e0;vertical-align:top">
+          <div style="font-weight:600;color:#1b1b1d">${esc(it.zh)}</div>
+          ${it.en ? `<div style="font-size:11px;color:#8a8a8e">${esc(it.en)}</div>` : ''}
+        </td>
+        <td style="padding:8px 6px;border-bottom:1px solid #e7e5e0;vertical-align:top;white-space:nowrap">${esc(it.model || '—')}</td>
+        <td style="padding:8px 6px;border-bottom:1px solid #e7e5e0;vertical-align:top">${esc(it.spec || '—')}</td>
+        <td style="padding:8px 6px;border-bottom:1px solid #e7e5e0;vertical-align:top;text-align:right">${it.qty}</td>
+        <td style="padding:8px 6px;border-bottom:1px solid #e7e5e0;vertical-align:top;text-align:right;color:#8a8a8e;font-style:italic">${esc(L.tbd)}</td>
+        <td style="padding:8px 6px;border-bottom:1px solid #e7e5e0;vertical-align:top;text-align:right;color:#8a8a8e;font-style:italic">TBD</td>
+      </tr>`).join('');
+
+  const html = `<!doctype html><html><body style="margin:0;padding:24px;background:#f6f5f1;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;color:#1b1b1d">
+  <div style="max-width:760px;margin:0 auto;background:#fff;border:1px solid #e7e5e0;border-radius:12px;padding:28px 30px">
+    <div style="display:flex;justify-content:space-between;border-bottom:2px solid #1b1b1d;padding-bottom:14px;margin-bottom:16px">
+      <div>
+        <div style="font-size:20px;font-weight:700;letter-spacing:.14em">AOSUO</div>
+        <div style="font-size:10px;letter-spacing:.18em;color:#8a8a8e;text-transform:uppercase">Prosthetics &amp; Orthotics</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:14px;font-weight:600;letter-spacing:.2em;text-transform:uppercase">${esc(L.title)}</div>
+        <div style="font-size:11px;color:#8a8a8e">${esc(L.sub)}</div>
+      </div>
+    </div>
+
+    <table style="width:100%;font-size:12px;line-height:1.6;margin-bottom:16px" cellpadding="0" cellspacing="0">
+      <tr>
+        <td style="width:50%;vertical-align:top">
+          <div><span style="color:#8a8a8e">${esc(L.no)}：</span><b>${esc(no)}</b></div>
+          <div><span style="color:#8a8a8e">${esc(L.date)}：</span>${esc(date)}</div>
+        </td>
+        <td style="width:50%;vertical-align:top">
+          <div><span style="color:#8a8a8e">${esc(L.company)}：</span>${esc(company)}</div>
+          <div><span style="color:#8a8a8e">${esc(L.contact)}：</span>${esc(contact)}</div>
+          <div><span style="color:#8a8a8e">${esc(L.email)}：</span><a href="mailto:${esc(email)}" style="color:#1b1b1d">${esc(email)}</a></div>
+          <div><span style="color:#8a8a8e">${esc(L.country)}：</span>${esc(country || '—')}</div>
+        </td>
+      </tr>
+    </table>
+
+    ${notes ? `<div style="background:#faf9f6;border:1px solid #e7e5e0;border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.65;margin-bottom:16px"><span style="color:#8a8a8e">${esc(L.notes)}：</span>${esc(notes).replace(/\n/g, '<br>')}</div>` : ''}
+
+    <table style="width:100%;border-collapse:collapse;font-size:12px" cellpadding="0" cellspacing="0">
+      <thead>
+        <tr>
+          ${L.cols.map((c, i) => `<th style="text-align:${i >= 4 ? 'right' : 'left'};padding:0 6px 8px;border-bottom:1px solid #1b1b1d;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#8a8a8e;font-weight:600;white-space:nowrap">${esc(c)}</th>`).join('')}
+        </tr>
+      </thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+
+    <table style="width:100%;margin-top:14px;font-size:12px" cellpadding="0" cellspacing="0">
+      <tr>
+        <td style="text-align:right;color:#55555a">${esc(L.totalQty)}：<b style="color:#1b1b1d">${totalQty} pcs</b></td>
+      </tr>
+      <tr>
+        <td style="text-align:right;padding-top:6px;font-weight:600">${esc(L.total)}：<span style="color:#8a8a8e;font-style:italic;font-weight:400">${esc(L.tbdLong)}</span></td>
+      </tr>
+    </table>
+
+    <div style="margin-top:18px;padding-top:10px;border-top:1px solid #e7e5e0;font-size:10px;color:#8a8a8e">
+      ${esc(no)} · ${esc(date)} · 本邮件由 aosuo-site 自动发送，直接回复即可联系客户。
+    </div>
+  </div>
+</body></html>`;
+
+  const to = env.QUOTE_TO_EMAIL || DEFAULT_TO;
+  const from = env.QUOTE_FROM_EMAIL || 'AOSUO Website <onboarding@resend.dev>';
+
+  const payload = {
+    from,
+    to: [to],
+    reply_to: email,
+    subject: `${L.title} ${no} · ${company}${country ? ` (${country})` : ''}`,
+    html,
+  };
+
+  let upstream;
+  try {
+    upstream = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${env.RESEND_API_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+    });
+  } catch (e) {
+    return json({ error: '邮件服务暂时不可用' }, 502);
+  }
+
+  if (!upstream.ok) {
+    let detail = '';
+    try { detail = await upstream.text(); } catch (e) { detail = ''; }
+    return json({ error: '邮件发送失败', code: 'MAIL_FAILED', detail: detail.slice(0, 300) }, 502);
+  }
+
+  return json({ ok: true, no });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
 
     if (url.pathname === '/api/health') return json({ ok: true });
+
+    // 公开接口：询价单提交
+    if (url.pathname === '/api/quote') return handleQuote(request, env);
 
     const password = env.ADMIN_PASSWORD;
     if (!password) {
