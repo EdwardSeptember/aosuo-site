@@ -1113,7 +1113,7 @@ export const allProducts = [
     cat: "lower-limb-parts",
     zh: "一体化男三爪",
     en: "Integration male three jaws",
-    model: "Integration",
+    model: "",
     image: "/assets/images/catalog/integration-male-three-jaws.webp",
     images: ["/assets/images/catalog/integration-male-three-jaws.webp"],
     specs: [{"en": ["Item NO.", "IM21"], "zh": ["型号", "IM21"]}, {"en": ["Material", "Stainless Steel"], "zh": ["材料", "不锈钢"]}, {"en": ["Load weight", "100kg"], "zh": ["承重", "100 kg"]}, {"en": ["MOQ", "100 PCS"], "zh": ["起订量", "100 件"]}],
