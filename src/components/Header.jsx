@@ -18,11 +18,8 @@ export default function Header() {
     <header className={`header${scrolled ? ' scrolled' : ''}`}>
       <div className="header-inner">
         <Link to="/" className="brand" aria-label="Edward Prosthetics &amp; Orthotics">
-          <img
-            className="brand-logo"
-            src="/assets/images/brand/edward-lockup.png"
-            alt="Edward Prosthetics &amp; Orthotics"
-          />
+          <span className="brand-name">Edward</span>
+          <span className="brand-abbr">P&amp;O</span>
         </Link>
 
         <nav className="nav" aria-label="Primary">
@@ -30,6 +27,7 @@ export default function Header() {
             <NavLink
               key={item.to}
               to={item.to}
+              end={item.to === '/'}
               className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}
             >
               {pick(item.label, lang)}

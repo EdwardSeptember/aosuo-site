@@ -3,6 +3,7 @@ import { allProducts, productCategories } from './data/products';
 export const BRAND = 'AOSUO';
 
 export const nav = [
+  { to: '/', label: { zh: '主页', en: 'Home' } },
   { to: '/products', label: { zh: '产品', en: 'Products' } },
   { to: '/about', label: { zh: '关于', en: 'About' } },
   { to: '/contact', label: { zh: '联系', en: 'Contact' } }
