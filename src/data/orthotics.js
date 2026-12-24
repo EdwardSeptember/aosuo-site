@@ -14,17 +14,6 @@ export const orthoticsProducts = [
     sizes: {"cols": ["规格"], "rows": [["（1000x1400x2)mm平板"]]},
   },
   {
-    id: "ortho-022",
-    cat: "orthotics",
-    zh: "矫正内衬板",
-    en: "Orthotic inner lining board",
-    model: "",
-    image: "",
-    images: [],
-    specs: [],
-    sizes: {"cols": ["规格"], "rows": [["（1000x1400x3)mm平板"]]},
-  },
-  {
     id: "ortho-023",
     cat: "orthotics",
     zh: "矫正内衬板",
