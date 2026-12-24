@@ -12,7 +12,15 @@ const STEP = BOOK_T + GAP; // 相邻书脊间距 48px
 const BASE_ANGLE = 50;
 const Z_POP = 55;
 const STAGE_H = 470;
-const STAGE_NEED_W = 1040; // 7 本书全部排开所需的最小舞台宽度
+// 按书本数量计算全部排开所需的最小舞台宽度（最末一本在选中首册时偏移最大）
+const STAGE_NEED_W = (() => {
+  const maxDist = Math.max(1, catalogs.length - 1);
+  const angle = ((BASE_ANGLE + (maxDist - 1) * 4) * Math.PI) / 180;
+  const spineX = BOOK_W / 2 + GAP + (maxDist - 1) * STEP;
+  const cx = spineX + (BOOK_W / 2) * Math.cos(angle);
+  const half = cx + (BOOK_W / 2) * Math.cos(angle) + (BOOK_T / 2) * Math.sin(angle);
+  return Math.ceil(half * 2 + 60);
+})();
 
 /* 把 #rrggbb 按比例压暗，用于书脊 / 封底 */
 function shade(hex, pct) {

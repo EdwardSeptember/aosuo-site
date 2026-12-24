@@ -69,8 +69,8 @@ export default function ProductsPage() {
           <h1 className="products-title">{pick(UI.title, lang)}</h1>
           <p className="products-sub">
             {lang === 'zh'
-              ? `${productCategories.length} 大系列、${allProducts.length} 款产品：假足、膝关节、下肢部件、髋关节、义肢机、美容件、原材料、矫形器与衬垫，覆盖从部件到整机的完整配套。`
-              : `${productCategories.length} product lines, ${allProducts.length} items — feet, knees, lower-limb parts, hip joints, workshop machines, cosmetics, raw materials, orthotics and liners.`}
+              ? `${productCategories.length} 大系列、${allProducts.length} 款产品，覆盖假肢、矫形、衬垫与车间设备。`
+              : `${productCategories.length} product lines and ${allProducts.length} items — prosthetics, orthotics, liners and workshop equipment.`}
           </p>
         </header>
 

@@ -39,8 +39,9 @@
   top: 72px;
   z-index: 30;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 18px;
+  gap: 10px 18px;
   padding: 14px 0;
   margin-bottom: 28px;
   background: rgba(246, 245, 241, 0.88);
@@ -54,7 +55,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 6px 6px;
-  flex: 1 1 420px;
+  flex: 1 1 100%;
   min-width: 0;
 }
 
@@ -62,12 +63,12 @@
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 9px 16px;
+  gap: 7px;
+  padding: 9px 13px;
   border: 1px solid transparent;
   border-radius: 999px;
   background: transparent;
-  font-size: 14px;
+  font-size: 13.5px;
   color: var(--text-2);
   white-space: nowrap;
   transition: background 0.25s var(--ease), color 0.25s var(--ease), border-color 0.25s var(--ease);
@@ -92,6 +93,7 @@
 .products-search {
   position: relative;
   flex: 0 0 240px;
+  margin-left: auto;
 }
 
 .products-search input {

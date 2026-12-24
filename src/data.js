@@ -1,3 +1,5 @@
+import { allProducts, productCategories } from './data/products';
+
 export const BRAND = 'AOSUO';
 
 export const nav = [
@@ -16,18 +18,18 @@ export const hero = {
   eyebrow: { zh: 'AOSUO · 假肢部件', en: 'AOSUO · Prosthetic Components' },
   headline: { zh: '为步态而精密。', en: 'Machined for the human stride.' },
   sub: {
-    zh: '我们为全球 60 多个国家和地区的康复机构制造假脚、膝关节与碳纤部件，把每一件打磨到经得起长期穿戴。',
-    en: 'We machine prosthetic feet, knee joints and carbon components for clinics in 60+ countries — finished to a standard that holds up, step after step.'
+    zh: `从假足、膝关节、下肢部件到矫形器与衬垫，${productCategories.length} 大系列 ${allProducts.length} 款产品，每一件都打磨到经得起长期穿戴。`,
+    en: `From feet and knees to orthotics and liners — ${productCategories.length} lines, ${allProducts.length} products, finished to a standard that holds up, step after step.`,
   },
   ctaPrimary: { zh: '获取报价', en: 'Request Quote' },
   ctaSecondary: { zh: '浏览产品', en: 'Explore products' }
 };
 
 export const stats = [
-  { value: 60, suffix: '+', label: { zh: '出口国家和地区', en: 'Countries exported' } },
-  { value: 500, suffix: '+', label: { zh: '合作装配机构', en: 'Partner clinics' } },
-  { value: 20, suffix: '', label: { zh: '年部件制造经验', en: 'Years manufacturing' } },
-  { static: 'ISO 13485', label: { zh: '医疗器械质量体系', en: 'Medical quality system' } }
+  { value: allProducts.length, suffix: '', label: { zh: '在售型号', en: 'Products' } },
+  { value: productCategories.length, suffix: '', label: { zh: '产品系列', en: 'Product lines' } },
+  { static: 'ISO 13485', label: { zh: '医疗器械质量体系', en: 'Medical quality system' } },
+  { static: 'CE · TÜV', label: { zh: '出口认证', en: 'Export certification' } }
 ];
 
 export const productsSection = {
@@ -86,16 +88,17 @@ export const cta = {
 
 export const footer = {
   desc: {
-    zh: 'AOSUO 是专注假肢部件的制造商：SACH 脚、膝关节、碳纤脚板与硅胶配件。',
-    en: 'AOSUO is a prosthetic-components manufacturer: SACH feet, knee joints, carbon fiber feet and silicone accessories.'
+    zh: 'AOSUO 专注假肢与矫形部件：假足、膝关节、下肢部件、矫形器、衬垫与车间设备。',
+    en: 'AOSUO makes prosthetic and orthotic components: feet, knees, lower-limb parts, orthotics, liners and workshop equipment.'
   },
   productsTitle: { zh: '产品', en: 'Products' },
   companyTitle: { zh: '公司', en: 'Company' },
   contactTitle: { zh: '联系', en: 'Contact' },
   products: [
-    { to: '/products', label: { zh: '膝关节', en: 'Knee Joints' } },
-    { to: '/products', label: { zh: 'SACH 脚', en: 'SACH Feet' } },
-    { to: '/products', label: { zh: '碳纤脚板', en: 'Carbon Fiber Foot' } }
+    { to: '/products?cat=prosthetic-feet', label: { zh: '假足', en: 'Prosthetic Feet' } },
+    { to: '/products?cat=knee-joints', label: { zh: '假腿膝关节', en: 'Knee Joints' } },
+    { to: '/products?cat=orthotics', label: { zh: '矫形', en: 'Orthotics' } },
+    { to: '/products?cat=liner', label: { zh: '衬垫', en: 'Liners' } }
   ],
   company: [
     { to: '/technology', label: { zh: '技术与智造', en: 'Technology' } },

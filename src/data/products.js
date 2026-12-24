@@ -2,6 +2,7 @@
 // 矫形来自供应商《祥和 2025 年产品目录》，衬垫来自 ALPS 2026 价格政策。
 // 字段：id / cat / zh / en / model / image / images / specs / sizes(可选)
 import { kneeProducts } from "./knees";
+import { hipProducts } from "./hips";
 import { orthoticsProducts } from "./orthotics";
 import { linerProducts } from "./liner";
 
@@ -10,7 +11,7 @@ export const productCategories = [
   { id: "knee-joints", zh: "假腿膝关节", en: "Knee Joints", count: 43 },
   { id: "lower-limb-parts", zh: "下肢假肢部件", en: "Lower Limb Parts", count: 103 },
   { id: "prosthetic-machines", zh: "义肢机", en: "Prosthetic Machines", count: 5 },
-  { id: "hip-joints", zh: "假肢髋关节", en: "Hip Joints", count: 5 },
+  { id: "hip-joints", zh: "假肢髋关节", en: "Hip Joints", count: 4 },
   { id: "cosmetics", zh: "假肢美容", en: "Prosthetic Cosmetics", count: 16 },
   { id: "raw-materials", zh: "假肢原材料", en: "Raw Materials", count: 15 },
   { id: "orthotics", zh: "矫形", en: "Orthotics", count: 66 },
@@ -19,6 +20,7 @@ export const productCategories = [
 
 export const allProducts = [
   ...kneeProducts,
+  ...hipProducts,
   ...orthoticsProducts,
   ...linerProducts,
   {
@@ -1400,56 +1402,6 @@ export const allProducts = [
     image: "/assets/images/catalog/grinding-machine-with-self-suction-mation-system-as802a.webp",
     images: ["/assets/images/catalog/grinding-machine-with-self-suction-mation-system-as802a.webp", "/assets/images/detail/grinding-machine-with-self-suction-mation-system-as802a-0.webp", "/assets/images/detail/grinding-machine-with-self-suction-mation-system-as802a-1.webp"],
     specs: [{"en": ["Item NO.", "AS802a"], "zh": ["型号", "AS802a"]}, {"en": ["Power", "1.75KW"], "zh": ["动力", "1.75KW"]}, {"en": ["Color", "White"], "zh": ["颜色", "白色"]}, {"en": ["MOQ", "100 PCS"], "zh": ["起订量", "100 件"]}],
-  },
-  {
-    id: "broken-knee-joint4",
-    cat: "hip-joints",
-    zh: "四杆髋关节",
-    en: "Four Bar Hip Joint",
-    model: "Joint",
-    image: "/assets/images/catalog/broken-knee-joint4.webp",
-    images: ["/assets/images/catalog/broken-knee-joint4.webp", "/assets/images/detail/broken-knee-joint4-0.webp"],
-    specs: [{"en": ["Item NO.", "7A6"], "zh": ["型号", "7A6"]}, {"en": ["Material", "Stainless Steel/Aluminum"], "zh": ["材料", "Stainless Steel/Aluminum"]}, {"en": ["MOQ", "100 PCS"], "zh": ["起订量", "100 件"]}],
-  },
-  {
-    id: "single-axis-hip-joint-with-extension-assist-and-lock-7e5",
-    cat: "hip-joints",
-    zh: "带伸展辅助和锁的7E5轴心髋关节",
-    en: "SIngle Axis Hip Joint with Extension Assist and lock 7E5",
-    model: "7E5",
-    image: "/assets/images/catalog/single-axis-hip-joint-with-extension-assist-and-lock-7e5.webp",
-    images: ["/assets/images/catalog/single-axis-hip-joint-with-extension-assist-and-lock-7e5.webp", "/assets/images/detail/single-axis-hip-joint-with-extension-assist-and-lock-7e5-0.webp", "/assets/images/detail/single-axis-hip-joint-with-extension-assist-and-lock-7e5-1.webp"],
-    specs: [{"en": ["Item NO.", "7E5"], "zh": ["型号", "7E5"]}, {"en": ["Material", "Aluminum Alloy"], "zh": ["材料", "铝合金"]}, {"en": ["Size", "S/L"], "zh": ["尺码", "S/L"]}, {"en": ["MOQ", "100 PCS"], "zh": ["起订量", "100 件"]}, {"en": ["Weight Limit", "100kg"], "zh": ["承重上限", "100 kg"]}],
-  },
-  {
-    id: "multi-axis-hydraulic-kneejoint",
-    cat: "hip-joints",
-    zh: "多轴液压膝关节",
-    en: "Multi-axis hydraulic kneejoint",
-    model: "Multi-axis",
-    image: "/assets/images/catalog/multi-axis-hydraulic-kneejoint.webp",
-    images: ["/assets/images/catalog/multi-axis-hydraulic-kneejoint.webp", "/assets/images/detail/multi-axis-hydraulic-kneejoint-0.webp"],
-    specs: [{"en": ["Item NO.", "4A70"], "zh": ["型号", "4A70"]}, {"en": ["Material", "Aluminum Alloy"], "zh": ["材料", "铝合金"]}, {"en": ["Height", "170mm"], "zh": ["高度", "170mm"]}, {"en": ["MOQ", "100 PCS"], "zh": ["起订量", "100 件"]}],
-  },
-  {
-    id: "extension-assist-7e5",
-    cat: "hip-joints",
-    zh: "带伸展辅助装置的单轴髋关节 7E5",
-    en: "Single Axis Hip Joint with Extension Assist 7E5",
-    model: "7E5",
-    image: "/assets/images/catalog/extension-assist-7e5.webp",
-    images: ["/assets/images/catalog/extension-assist-7e5.webp", "/assets/images/detail/extension-assist-7e5-0.webp", "/assets/images/detail/extension-assist-7e5-1.webp", "/assets/images/detail/extension-assist-7e5-2.webp"],
-    specs: [{"en": ["Article Number", "7E5"], "zh": ["型号", "7E5"]}, {"en": ["Material", "Made from aluminum, providing durability while maintaining a manageable weight."], "zh": ["材料", "Made from aluminum, providing durability while maintaining a manageable weight."]}, {"en": ["Weight", "Weighs 870g, making it suitable for users who need robust support without excessive weight."], "zh": ["重量", "Weighs 870g, making it suitable for users who need robust support without excessive weight."]}, {"en": ["Load Capacity", "Designed to support up to 100kg, catering to users within this weight range."], "zh": ["承重", "Designed to support up to 100kg, catering to users within this weight range."]}],
-  },
-  {
-    id: "single-axis-hip-joint",
-    cat: "hip-joints",
-    zh: "带伸展辅助装置的单轴髋关节 7E4 30",
-    en: "Single Axis Hip Joint with Extension Assist 7E4  30",
-    model: "7E4",
-    image: "/assets/images/catalog/single-axis-hip-joint.webp",
-    images: ["/assets/images/catalog/single-axis-hip-joint.webp", "/assets/images/detail/single-axis-hip-joint-0.webp", "/assets/images/detail/single-axis-hip-joint-1.webp", "/assets/images/detail/single-axis-hip-joint-2.webp"],
-    specs: [{"en": ["Article Number", "7E4"], "zh": ["型号", "7E4"]}, {"en": ["Material", "Made from aluminum, providing durability while maintaining a manageable weight."], "zh": ["材料", "Made from aluminum, providing durability while maintaining a manageable weight."]}, {"en": ["Weight", "Weighs 865g, making it lightweight yet robust for users requiring medium functional stability."], "zh": ["重量", "Weighs 865g, making it lightweight yet robust for users requiring medium functional stability."]}, {"en": ["Load Capacity", "Designed to support up to 100kg, suitable for users within this weight range."], "zh": ["承重", "Designed to support up to 100kg, suitable for users within this weight range."]}],
   },
   {
     id: "bk-decoration-socks-bk",

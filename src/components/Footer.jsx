@@ -35,17 +35,17 @@ export default function Footer() {
           <div className="footer-col">
             <h3>{pick(footer.contactTitle, lang)}</h3>
             <p>
-              {pick(footer.tradingLabel, lang)}：{footer.trading}
+              {pick(footer.tradingLabel, lang)}{lang === 'zh' ? '：' : ': '}{footer.trading}
             </p>
             <p>
-              {pick(footer.factoryLabel, lang)}：{footer.factory}
+              {pick(footer.factoryLabel, lang)}{lang === 'zh' ? '：' : ': '}{footer.factory}
             </p>
             <p>
-              {pick(footer.emailLabel, lang)}：
+              {pick(footer.emailLabel, lang)}{lang === 'zh' ? '：' : ': '}
               <a href={`mailto:${links.email}`}>{footer.email}</a>
             </p>
             <p>
-              {pick(footer.whatsappLabel, lang)}：
+              {pick(footer.whatsappLabel, lang)}{lang === 'zh' ? '：' : ': '}
               <a href={links.whatsapp} target="_blank" rel="noreferrer">
                 {footer.whatsapp}
               </a>

@@ -140,4 +140,40 @@ export const catalogs = [
     ],
     pdfUrl: '#',
   },
+  {
+    id: 'orthotics',
+    titleZh: '矫形',
+    titleEn: 'Orthotics',
+    color: '#3E5C57',
+    themeBg: '#1f2e2b',
+    coverImage: '/assets/images/orthotics/ortho-067-0.webp',
+    summary: {
+      zh: '固定支具、护膝、足弓垫板与矫正鞋，来自矫形配套供应商的完整辅件。',
+      en: 'Braces, knee supports, arch plates and corrective shoes from our orthotic supply line.',
+    },
+    specs: [
+      { zh: '固定护膝', en: 'Fixed knee brace' },
+      { zh: '矫正足弓垫板', en: 'Corrective arch plate' },
+      { zh: '矫正鞋', en: 'Corrective shoes' },
+    ],
+    pdfUrl: '#',
+  },
+  {
+    id: 'liner',
+    titleZh: '衬垫',
+    titleEn: 'Liners',
+    color: '#4A4356',
+    themeBg: '#262232',
+    coverImage: '/assets/images/liner/liner-001.webp',
+    summary: {
+      zh: '锁具型、密封型与凝胶型残肢衬垫，附官网尺码对照，后续加入国产系列。',
+      en: 'Locking, sealing and gel liners with official sizing charts; domestic lines to follow.',
+    },
+    specs: [
+      { zh: '密封圈硅胶套 USLSL', en: 'Sealing ring silicone liner USLSL' },
+      { zh: '舒适型凝胶套', en: 'Comfort gel liner' },
+      { zh: '智能密封圈凝胶套', en: 'Smart seal gel liner' },
+    ],
+    pdfUrl: '#',
+  },
 ];
