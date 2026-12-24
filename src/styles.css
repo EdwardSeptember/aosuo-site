@@ -794,9 +794,19 @@ button {
   font-size: 12px;
   letter-spacing: 0.06em;
   color: var(--text-3);
+  /* 平时完全透明：看不见，但占位、可点击；悬停或键盘聚焦时显示 */
   opacity: 0;
   cursor: pointer;
   transition: opacity 0.2s ease, color 0.2s ease;
+  /* 扩大点击热区，透明状态下也容易点到 */
+  min-width: 56px;
+  min-height: 40px;
+  margin: -8px -8px -8px 0;
+  padding: 2px 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
 }
 
 .footer-admin:hover,
@@ -804,6 +814,11 @@ button {
   opacity: 1;
   color: var(--accent);
   outline: none;
+}
+
+/* 触屏设备没有悬停，保留一点可见度，避免完全找不到 */
+@media (pointer: coarse) {
+  .footer-admin { opacity: 0.35; }
 }
 
 @media (max-width: 820px) {
