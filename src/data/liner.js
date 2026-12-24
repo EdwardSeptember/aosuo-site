@@ -11,7 +11,7 @@ export const linerProducts = [
     model: "USLSL",
     image: "/assets/images/liner/liner-001.webp",
     images: ["/assets/images/liner/liner-001.webp"],
-    specs: [{"en": ["Part ID", "USLSL"], "zh": ["型号", "USLSL"]}, {"en": ["Specification", "厚度：3毫米"], "zh": ["规格说明", "厚度：3毫米"]}],
+    specs: [{"en": ["Part ID", "USLSL"], "zh": ["型号", "USLSL"]}, {"en": ["Specification", "Thickness: 3 mm"], "zh": ["规格说明", "厚度：3毫米"]}],
     sizes: {"cols": ["测量围度 (cm)", "货号"], "note": "Low Ring Locking 2mm Uniform", "rows": [["20-21 cm", "USLSL20"], ["22-23 cm", "USLSL22"], ["24-25 cm", "USLSL24"], ["26-27 cm", "USLSL26"], ["28-29 cm", "USLSL28"], ["30-31 cm", "USLSL30"], ["32-34 cm", "USLSL32"], ["35-37 cm", "USLSL35"], ["38-40 cm", "USLSL38"], ["41-43 cm", "USLSL41"], ["44-47 cm", "USLSL44"]]},
   },
   {
@@ -22,7 +22,7 @@ export const linerProducts = [
     model: "USLSC",
     image: "/assets/images/liner/liner-002.webp",
     images: ["/assets/images/liner/liner-002.webp"],
-    specs: [{"en": ["Part ID", "USLSC"], "zh": ["型号", "USLSC"]}, {"en": ["Specification", "厚度：3毫米"], "zh": ["规格说明", "厚度：3毫米"]}],
+    specs: [{"en": ["Part ID", "USLSC"], "zh": ["型号", "USLSC"]}, {"en": ["Specification", "Thickness: 3 mm"], "zh": ["规格说明", "厚度：3毫米"]}],
     sizes: {"cols": ["测量围度 (cm)", "货号"], "note": "Low Ring Cushion 2mm Uniform", "rows": [["20-21 cm", "USLSC20"], ["22-23 cm", "USLSC22"], ["24-25 cm", "USLSC24"], ["26-27 cm", "USLSC26"], ["28-29 cm", "USLSC28"], ["30-31 cm", "USLSC30"], ["32-34 cm", "USLSC32"], ["35-37 cm", "USLSC35"], ["38-40 cm", "USLSC38"], ["41-43 cm", "USLSC41"], ["44-47 cm", "USLSC44"]]},
   },
   {
@@ -33,7 +33,7 @@ export const linerProducts = [
     model: "USHSL",
     image: "/assets/images/liner/liner-003.webp",
     images: ["/assets/images/liner/liner-003.webp"],
-    specs: [{"en": ["Part ID", "USHSL"], "zh": ["型号", "USHSL"]}, {"en": ["Specification", "厚度：3毫米"], "zh": ["规格说明", "厚度：3毫米"]}],
+    specs: [{"en": ["Part ID", "USHSL"], "zh": ["型号", "USHSL"]}, {"en": ["Specification", "Thickness: 3 mm"], "zh": ["规格说明", "厚度：3毫米"]}],
     sizes: {"cols": ["测量围度 (cm)", "货号"], "note": "High Ring Locking 2mm Uniform", "rows": [["20-21 cm", "USHSL20"], ["22-23 cm", "USHSL22"], ["24-25 cm", "USHSL24"], ["26-27 cm", "USHSL26"], ["28-29 cm", "USHSL28"], ["30-31 cm", "USHSL30"], ["32-34 cm", "USHSL32"], ["35-37 cm", "USHSL35"], ["38-40 cm", "USHSL38"], ["41-43 cm", "USHSL41"], ["44-47 cm", "USHSL44"]]},
   },
   {
@@ -44,7 +44,7 @@ export const linerProducts = [
     model: "USHSC",
     image: "/assets/images/liner/liner-004.webp",
     images: ["/assets/images/liner/liner-004.webp"],
-    specs: [{"en": ["Part ID", "USHSC"], "zh": ["型号", "USHSC"]}, {"en": ["Specification", "厚度：3毫米"], "zh": ["规格说明", "厚度：3毫米"]}],
+    specs: [{"en": ["Part ID", "USHSC"], "zh": ["型号", "USHSC"]}, {"en": ["Specification", "Thickness: 3 mm"], "zh": ["规格说明", "厚度：3毫米"]}],
     sizes: {"cols": ["测量围度 (cm)", "货号"], "note": "High Ring Cushion 2mm Uniform", "rows": [["20-21 cm", "USHSC20"], ["22-23 cm", "USHSC22"], ["24-25 cm", "USHSC24"], ["26-27 cm", "USHSC26"], ["28-29 cm", "USHSC28"], ["30-31 cm", "USHSC30"], ["32-34 cm", "USHSC32"], ["35-37 cm", "USHSC35"], ["38-40 cm", "USHSC38"], ["41-43 cm", "USHSC41"], ["44-47 cm", "USHSC44"]]},
   },
   {
@@ -55,7 +55,7 @@ export const linerProducts = [
     model: "SSGSL",
     image: "/assets/images/liner/liner-005.webp",
     images: ["/assets/images/liner/liner-005.webp"],
-    specs: [{"en": ["Part ID", "SSGSL"], "zh": ["型号", "SSGSL"]}, {"en": ["Specification", "厚度：3毫米"], "zh": ["规格说明", "厚度：3毫米"]}],
+    specs: [{"en": ["Part ID", "SSGSL"], "zh": ["型号", "SSGSL"]}, {"en": ["Specification", "Thickness: 3 mm"], "zh": ["规格说明", "厚度：3毫米"]}],
     sizes: {"cols": ["测量围度 (cm)", "货号"], "note": "Locking 2.0mm Uniform", "rows": [["20-21 cm", "SSGSL-20"], ["22-23 cm", "SSGSL-22"], ["24-25 cm", "SSGSL-24"], ["26-27 cm", "SSGSL-26"], ["28-29 cm", "SSGSL-28"], ["30-31 cm", "SSGSL-30"], ["32-34 cm", "SSGSL-32"], ["35-37 cm", "SSGSL-35"], ["38-40 cm", "SSGSL-38"], ["41-43 cm", "SSGSL-41"], ["44-47 cm", "SSGSL-44"]]},
   },
   {
@@ -66,7 +66,7 @@ export const linerProducts = [
     model: "SSGSC",
     image: "/assets/images/liner/liner-006.webp",
     images: ["/assets/images/liner/liner-006.webp"],
-    specs: [{"en": ["Part ID", "SSGSC"], "zh": ["型号", "SSGSC"]}, {"en": ["Specification", "厚度：3毫米"], "zh": ["规格说明", "厚度：3毫米"]}],
+    specs: [{"en": ["Part ID", "SSGSC"], "zh": ["型号", "SSGSC"]}, {"en": ["Specification", "Thickness: 3 mm"], "zh": ["规格说明", "厚度：3毫米"]}],
     sizes: {"cols": ["测量围度 (cm)", "货号"], "note": "Cushion 2.0mm Uniform", "rows": [["20-21 cm", "SSGSC-20"], ["22-23 cm", "SSGSC-22"], ["24-25 cm", "SSGSC-24"], ["26-27 cm", "SSGSC-26"], ["28-29 cm", "SSGSC-28"], ["30-31 cm", "SSGSC-30"], ["32-34 cm", "SSGSC-32"], ["35-37 cm", "SSGSC-35"], ["38-40 cm", "SSGSC-38"], ["41-43 cm", "SSGSC-41"], ["44-47 cm", "SSGSC-44"]]},
   },
   {
@@ -77,7 +77,7 @@ export const linerProducts = [
     model: "PFGDT",
     image: "/assets/images/liner/liner-007.webp",
     images: ["/assets/images/liner/liner-007.webp"],
-    specs: [{"en": ["Part ID", "PFGDT"], "zh": ["型号", "PFGDT"]}, {"en": ["Specification", "厚度：3或6毫米"], "zh": ["规格说明", "厚度：3或6毫米"]}],
+    specs: [{"en": ["Part ID", "PFGDT"], "zh": ["型号", "PFGDT"]}, {"en": ["Specification", "Thickness: 3 or 6 mm"], "zh": ["规格说明", "厚度：3或6毫米"]}],
     sizes: {"cols": ["测量围度 (cm)", "货号"], "note": "Locking 3mm Or 6mm Uniform", "rows": [["16-19 cm", "PFGDT16-(3 or 6)"], ["20-23 cm", "PFGDT20-(3 or 6)"], ["24-25 cm", "PFGDT24-(3 or 6)"], ["26-27 cm", "PFGDT26-(3 or 6)"], ["28-31 cm", "PFGDT28-(3 or 6)"], ["32-34 cm", "PFGDT32-(3 or 6)"], ["35-37 cm", "PFGDT35-(3 or 6)"], ["38-43 cm", "PFGDT38-(3 or 6)"], ["44-53 cm", "PFGDT44-(3 or 6)"]]},
   },
   {
@@ -88,7 +88,7 @@ export const linerProducts = [
     model: "PFGFR",
     image: "/assets/images/liner/liner-008.webp",
     images: ["/assets/images/liner/liner-008.webp"],
-    specs: [{"en": ["Part ID", "PFGFR"], "zh": ["型号", "PFGFR"]}, {"en": ["Specification", "厚度：3或6毫米"], "zh": ["规格说明", "厚度：3或6毫米"]}],
+    specs: [{"en": ["Part ID", "PFGFR"], "zh": ["型号", "PFGFR"]}, {"en": ["Specification", "Thickness: 3 or 6 mm"], "zh": ["规格说明", "厚度：3或6毫米"]}],
     sizes: {"cols": ["测量围度 (cm)", "货号"], "note": "Cushion 3mm Or 6mm Uniform", "rows": [["16-19 cm", "PFGFR16-(3 or 6)"], ["20-23 cm", "PFGFR20-(3 or 6)"], ["24-25 cm", "PFGFR24-(3 or 6)"], ["26-27 cm", "PFGFR26-(3 or 6)"], ["28-31 cm", "PFGFR28-(3 or 6)"], ["32-34 cm", "PFGFR30-(3 or 6)"], ["35-37 cm", "PFGFR35-(3 or 6)"], ["38-43 cm", "PFGFR38-(3 or 6)"], ["44-53 cm", "PFGFR44-(3 or 6)"]]},
   },
   {
@@ -99,7 +99,7 @@ export const linerProducts = [
     model: "ASGSL",
     image: "/assets/images/liner/liner-009.webp",
     images: ["/assets/images/liner/liner-009.webp"],
-    specs: [{"en": ["Part ID", "ASGSL"], "zh": ["型号", "ASGSL"]}, {"en": ["Specification", "厚度：3毫米"], "zh": ["规格说明", "厚度：3毫米"]}],
+    specs: [{"en": ["Part ID", "ASGSL"], "zh": ["型号", "ASGSL"]}, {"en": ["Specification", "Thickness: 3 mm"], "zh": ["规格说明", "厚度：3毫米"]}],
   },
   {
     id: "liner-010",
@@ -109,7 +109,7 @@ export const linerProducts = [
     model: "ASGSC",
     image: "/assets/images/liner/liner-009.webp",
     images: ["/assets/images/liner/liner-009.webp"],
-    specs: [{"en": ["Part ID", "ASGSC"], "zh": ["型号", "ASGSC"]}, {"en": ["Specification", "厚度：3毫米"], "zh": ["规格说明", "厚度：3毫米"]}],
+    specs: [{"en": ["Part ID", "ASGSC"], "zh": ["型号", "ASGSC"]}, {"en": ["Specification", "Thickness: 3 mm"], "zh": ["规格说明", "厚度：3毫米"]}],
   },
   {
     id: "liner-011",
@@ -130,7 +130,7 @@ export const linerProducts = [
     model: "SAFR",
     image: "/assets/images/liner/liner-012.webp",
     images: ["/assets/images/liner/liner-012.webp"],
-    specs: [{"en": ["Part ID", "SAFR"], "zh": ["型号", "SAFR"]}, {"en": ["Specification", "厚度：3或6毫米， 材质：透明HD凝胶"], "zh": ["规格说明", "厚度：3或6毫米， 材质：透明HD凝胶"]}],
+    specs: [{"en": ["Part ID", "SAFR"], "zh": ["型号", "SAFR"]}, {"en": ["Specification", "Thickness: 3 or 6 mm; Material: clear HD gel"], "zh": ["规格说明", "厚度：3或6毫米， 材质：透明HD凝胶"]}],
     sizes: {"cols": ["测量围度 (cm)", "货号"], "note": "Safr - Cushion 3mm Or 6mm Uniform", "rows": [["26-27 cm", "SAFR26-(3 or 6)"], ["28-31 cm", "SAFR28-(3 or 6)"], ["32-34 cm", "SAFR32-(3 or 6)"], ["35-37 cm", "SAFR35-(3 or 6)"], ["38-43 cm", "SAFR38-(3 or 6)"]]},
   },
   {
@@ -141,7 +141,7 @@ export const linerProducts = [
     model: "SBFR",
     image: "/assets/images/liner/liner-013.webp",
     images: ["/assets/images/liner/liner-013.webp"],
-    specs: [{"en": ["Part ID", "SBFR"], "zh": ["型号", "SBFR"]}, {"en": ["Specification", "厚度：3或6毫米， 材质：透明HD凝胶"], "zh": ["规格说明", "厚度：3或6毫米， 材质：透明HD凝胶"]}],
+    specs: [{"en": ["Part ID", "SBFR"], "zh": ["型号", "SBFR"]}, {"en": ["Specification", "Thickness: 3 or 6 mm; Material: clear HD gel"], "zh": ["规格说明", "厚度：3或6毫米， 材质：透明HD凝胶"]}],
     sizes: {"cols": ["测量围度 (cm)", "货号"], "note": "Sbfr - Cushion 3mm Or 6mm Uniform", "rows": [["20-23 cm", "SBFR20-(3 or 6)"], ["24-25 cm", "SBFR24-(3 or 6)"], ["26-27 cm", "SBFR26-(3 or 6)"], ["28-31 cm", "SBFR28-(3 or 6)"]]},
   },
   {
@@ -152,7 +152,7 @@ export const linerProducts = [
     model: "AKDT",
     image: "/assets/images/liner/liner-014.webp",
     images: ["/assets/images/liner/liner-014.webp"],
-    specs: [{"en": ["Part ID", "AKDT"], "zh": ["型号", "AKDT"]}, {"en": ["Specification", "厚度：3或6毫米"], "zh": ["规格说明", "厚度：3或6毫米"]}],
+    specs: [{"en": ["Part ID", "AKDT"], "zh": ["型号", "AKDT"]}, {"en": ["Specification", "Thickness: 3 or 6 mm"], "zh": ["规格说明", "厚度：3或6毫米"]}],
     sizes: {"cols": ["测量围度 (cm)", "货号"], "note": "Locking 3mm Or 6mm Uniform", "rows": [["16-19 cm", "AKDT16-(3 or 6)"], ["20-23 cm", "AKDT20-(3 or 6)"], ["24-25 cm", "AKDT24-(3 or 6)"], ["26-27 cm", "AKDT26-(3 or 6)"], ["28-31 cm", "AKDT28-(3 or 6)"], ["32-34 cm", "AKDT32-(3 or 6)"], ["35-37 cm", "AKDT35-(3 or 6)"], ["38-43 cm", "AKDT38-(3 or 6)"], ["44-53 cm", "AKDT44-(3 or 6)"]]},
   },
   {
@@ -163,7 +163,7 @@ export const linerProducts = [
     model: "AKFR",
     image: "/assets/images/liner/liner-015.webp",
     images: ["/assets/images/liner/liner-015.webp"],
-    specs: [{"en": ["Part ID", "AKFR"], "zh": ["型号", "AKFR"]}, {"en": ["Specification", "厚度：3或6毫米"], "zh": ["规格说明", "厚度：3或6毫米"]}],
+    specs: [{"en": ["Part ID", "AKFR"], "zh": ["型号", "AKFR"]}, {"en": ["Specification", "Thickness: 3 or 6 mm"], "zh": ["规格说明", "厚度：3或6毫米"]}],
     sizes: {"cols": ["测量围度 (cm)", "货号"], "note": "Cushion 3mm Or 6mm Uniform", "rows": [["16-19 cm", "AKFR16-(3 or 6)"], ["20-23 cm", "AKFR20-(3 or 6)"], ["24-25 cm", "AKFR24-(3 or 6)"], ["26-27 cm", "AKFR26-(3 or 6)"], ["28-31 cm", "AKFR28-(3 or 6)"], ["32-34 cm", "AKFR32-(3 or 6)"], ["35-37 cm", "AKFR35-(3 or 6)"], ["38-43 cm", "AKFR38-(3 or 6)"], ["44-53 cm", "AKFR44-(3 or 6)"]]},
   },
   {
@@ -174,7 +174,7 @@ export const linerProducts = [
     model: "AKDTHD",
     image: "/assets/images/liner/liner-016.webp",
     images: ["/assets/images/liner/liner-016.webp"],
-    specs: [{"en": ["Part ID", "AKDTHD"], "zh": ["型号", "AKDTHD"]}, {"en": ["Specification", "厚度：3或6毫米"], "zh": ["规格说明", "厚度：3或6毫米"]}],
+    specs: [{"en": ["Part ID", "AKDTHD"], "zh": ["型号", "AKDTHD"]}, {"en": ["Specification", "Thickness: 3 or 6 mm"], "zh": ["规格说明", "厚度：3或6毫米"]}],
     sizes: {"cols": ["测量围度 (cm)", "货号"], "note": "Locking 3mm Or 6mm Uniform", "rows": [["16-19 cm", "AKDTHD16-(3 or 6)"], ["20-23 cm", "AKDTHD20-(3 or 6)"], ["24-25 cm", "AKDTHD24-(3 or 6)"], ["26-27 cm", "AKDTHD26-(3 or 6)"], ["28-31 cm", "AKDTHD28-(3 or 6)"], ["32-34 cm", "AKDTHD32-(3 or 6)"], ["35-37 cm", "AKDTHD35-(3 or 6)"], ["38-43 cm", "AKDTHD38-(3 or 6)"], ["44-53 cm", "AKDTHD44-(3 or 6)"]]},
   },
   {
@@ -185,7 +185,7 @@ export const linerProducts = [
     model: "AKFRHD",
     image: "/assets/images/liner/liner-017.webp",
     images: ["/assets/images/liner/liner-017.webp"],
-    specs: [{"en": ["Part ID", "AKFRHD"], "zh": ["型号", "AKFRHD"]}, {"en": ["Specification", "厚度：3或6毫米"], "zh": ["规格说明", "厚度：3或6毫米"]}],
+    specs: [{"en": ["Part ID", "AKFRHD"], "zh": ["型号", "AKFRHD"]}, {"en": ["Specification", "Thickness: 3 or 6 mm"], "zh": ["规格说明", "厚度：3或6毫米"]}],
     sizes: {"cols": ["测量围度 (cm)", "货号"], "note": "Cushion 3mm Or 6mm Uniform", "rows": [["16-19 cm", "AKFRHD16-(3 or 6)"], ["20-23 cm", "AKFRHD20-(3 or 6)"], ["24-25 cm", "AKFRHD24-(3 or 6)"], ["26-27 cm", "AKFRHD26-(3 or 6)"], ["28-31 cm", "AKFRHD28-(3 or 6)"], ["32-34 cm", "AKFRHD32-(3 or 6)"], ["35-37 cm", "AKFRHD35-(3 or 6)"], ["38-43 cm", "AKFRHD38-(3 or 6)"], ["44-53 cm", "AKFRHD44-(3 or 6)"]]},
   },
   {
@@ -196,7 +196,7 @@ export const linerProducts = [
     model: "SPDT",
     image: "/assets/images/liner/liner-018.webp",
     images: ["/assets/images/liner/liner-018.webp"],
-    specs: [{"en": ["Part ID", "SPDT"], "zh": ["型号", "SPDT"]}, {"en": ["Specification", "厚度：3或6毫米"], "zh": ["规格说明", "厚度：3或6毫米"]}],
+    specs: [{"en": ["Part ID", "SPDT"], "zh": ["型号", "SPDT"]}, {"en": ["Specification", "Thickness: 3 or 6 mm"], "zh": ["规格说明", "厚度：3或6毫米"]}],
     sizes: {"cols": ["测量围度 (cm)", "货号"], "note": "Locking 3mm Or 6mm Uniform", "rows": [["16-19 cm", "SPDT16-(3 or 6)"], ["20-23 cm", "SPDT20-(3 or 6)"], ["24-25 cm", "SPDT24-(3 or 6)"], ["26-27 cm", "SPDT26-(3 or 6)"], ["28-31 cm", "SPDT28-(3 or 6)"], ["32-34 cm", "SPDT32-(3 or 6)"], ["35-37 cm", "SPDT35-(3 or 6)"], ["38-43 cm", "SPDT38-(3 or 6)"], ["44-53 cm", "SPDT44-(3 or 6)"]]},
   },
   {
@@ -207,7 +207,7 @@ export const linerProducts = [
     model: "SPFR",
     image: "/assets/images/liner/liner-019.webp",
     images: ["/assets/images/liner/liner-019.webp"],
-    specs: [{"en": ["Part ID", "SPFR"], "zh": ["型号", "SPFR"]}, {"en": ["Specification", "厚度：3或6毫米"], "zh": ["规格说明", "厚度：3或6毫米"]}],
+    specs: [{"en": ["Part ID", "SPFR"], "zh": ["型号", "SPFR"]}, {"en": ["Specification", "Thickness: 3 or 6 mm"], "zh": ["规格说明", "厚度：3或6毫米"]}],
     sizes: {"cols": ["测量围度 (cm)", "货号"], "note": "Cushion 3mm Or 6mm Uniform", "rows": [["16-19 cm", "SPFR16-(3 or 6)"], ["20-23 cm", "SPFR20-(3 or 6)"], ["24-25 cm", "SPFR24-(3 or 6)"], ["26-27 cm", "SPFR26-(3 or 6)"], ["28-31 cm", "SPFR28-(3 or 6)"], ["32-34 cm", "SPFR32-(3 or 6)"], ["35-37 cm", "SPFR35-(3 or 6)"], ["38-43 cm", "SPFR38-(3 or 6)"], ["44-53 cm", "SPFR44-(3 or 6)"]]},
   },
   {
@@ -218,7 +218,7 @@ export const linerProducts = [
     model: "SPDTHD",
     image: "/assets/images/liner/liner-020.webp",
     images: ["/assets/images/liner/liner-020.webp"],
-    specs: [{"en": ["Part ID", "SPDTHD"], "zh": ["型号", "SPDTHD"]}, {"en": ["Specification", "厚度：3或6毫米"], "zh": ["规格说明", "厚度：3或6毫米"]}],
+    specs: [{"en": ["Part ID", "SPDTHD"], "zh": ["型号", "SPDTHD"]}, {"en": ["Specification", "Thickness: 3 or 6 mm"], "zh": ["规格说明", "厚度：3或6毫米"]}],
     sizes: {"cols": ["测量围度 (cm)", "货号"], "note": "Locking 3mm Or 6mm Uniform", "rows": [["16-19 cm", "SPDTHD16-(3 or 6)"], ["20-23 cm", "SPDTHD20-(3 or 6)"], ["24-25 cm", "SPDTHD24-(3 or 6)"], ["26-27 cm", "SPDTHD26-(3 or 6)"], ["28-31 cm", "SPDTHD28-(3 or 6)"], ["32-34 cm", "SPDTHD32-(3 or 6)"], ["35-37 cm", "SPDTHD35-(3 or 6)"], ["38-43 cm", "SPDTHD38-(3 or 6)"], ["44-53 cm", "SPDTHD44-(3 or 6)"]]},
   },
   {
@@ -229,7 +229,7 @@ export const linerProducts = [
     model: "SPFRHD",
     image: "/assets/images/liner/liner-021.webp",
     images: ["/assets/images/liner/liner-021.webp"],
-    specs: [{"en": ["Part ID", "SPFRHD"], "zh": ["型号", "SPFRHD"]}, {"en": ["Specification", "厚度：3或6毫米"], "zh": ["规格说明", "厚度：3或6毫米"]}],
+    specs: [{"en": ["Part ID", "SPFRHD"], "zh": ["型号", "SPFRHD"]}, {"en": ["Specification", "Thickness: 3 or 6 mm"], "zh": ["规格说明", "厚度：3或6毫米"]}],
     sizes: {"cols": ["测量围度 (cm)", "货号"], "note": "Cushion 3mm Or 6mm Uniform", "rows": [["16-19 cm", "SPFR16HD-(3 or 6)"], ["20-23 cm", "SPFRHD20-(3 or 6)"], ["24-25 cm", "SPFRHD24-(3 or 6)"], ["26-27 cm", "SPFRHD26-(3 or 6)"], ["28-31 cm", "SPFRHD28-(3 or 6)"], ["32-34 cm", "SPFRHD32-(3 or 6)"], ["35-37 cm", "SPFRHD35-(3 or 6)"], ["38-43 cm", "SPFRHD38-(3 or 6)"], ["44-53 cm", "SPFRHD44-(3 or 6)"]]},
   },
   {
@@ -240,7 +240,7 @@ export const linerProducts = [
     model: "GPDT",
     image: "/assets/images/liner/liner-022.webp",
     images: ["/assets/images/liner/liner-022.webp"],
-    specs: [{"en": ["Part ID", "GPDT"], "zh": ["型号", "GPDT"]}, {"en": ["Specification", "厚度：3或6毫米"], "zh": ["规格说明", "厚度：3或6毫米"]}],
+    specs: [{"en": ["Part ID", "GPDT"], "zh": ["型号", "GPDT"]}, {"en": ["Specification", "Thickness: 3 or 6 mm"], "zh": ["规格说明", "厚度：3或6毫米"]}],
     sizes: {"cols": ["测量围度 (cm)", "货号"], "note": "Locking 3mm Or 6mm", "rows": [["16-19 cm", "GPDT16-(3 or 6)"], ["20-23 cm", "GPDT20-(3 or 6)"], ["24-25 cm", "GPDT24-(3 or 6)"], ["26-27 cm", "GPDT26-(3 or 6)"], ["28-31 cm", "GPDT28-(3 or 6)"], ["32-34 cm", "GPDT32-(3 or 6)"], ["35-37 cm", "GPDT35-(3 or 6)"], ["38-43 cm", "GPDT38-(3 or 6)"], ["44-53 cm", "GPDT44-(3 or 6)"], ["44-70 cm*", "GPDT-XL*"]]},
   },
   {
@@ -251,7 +251,7 @@ export const linerProducts = [
     model: "GPFR",
     image: "/assets/images/liner/liner-023.webp",
     images: ["/assets/images/liner/liner-023.webp"],
-    specs: [{"en": ["Part ID", "GPFR"], "zh": ["型号", "GPFR"]}, {"en": ["Specification", "厚度：3或6毫米"], "zh": ["规格说明", "厚度：3或6毫米"]}],
+    specs: [{"en": ["Part ID", "GPFR"], "zh": ["型号", "GPFR"]}, {"en": ["Specification", "Thickness: 3 or 6 mm"], "zh": ["规格说明", "厚度：3或6毫米"]}],
     sizes: {"cols": ["测量围度 (cm)", "货号"], "note": "Cushion 3mm Or 6mm", "rows": [["16-19 cm", "GPFR16-(3 or 6)"], ["20-23 cm", "GPFR20-(3 or 6)"], ["24-25 cm", "GPFR24-(3 or 6)"], ["26-27 cm", "GPFR26-(3 or 6)"], ["28-31 cm", "GPFR28-(3 or 6)"], ["32-34 cm", "GPFR32-(3 or 6)"], ["35-37 cm", "GPFR35-(3 or 6)"], ["38-43 cm", "GPFR38-(3 or 6)"], ["44-53 cm", "GPFR44-(3 or 6)"], ["44-70 cm*", "--"]]},
   },
   {
@@ -262,7 +262,7 @@ export const linerProducts = [
     model: "ECDTHD",
     image: "/assets/images/liner/liner-024.webp",
     images: ["/assets/images/liner/liner-024.webp"],
-    specs: [{"en": ["Part ID", "ECDTHD"], "zh": ["型号", "ECDTHD"]}, {"en": ["Specification", "厚度：3或6毫米"], "zh": ["规格说明", "厚度：3或6毫米"]}],
+    specs: [{"en": ["Part ID", "ECDTHD"], "zh": ["型号", "ECDTHD"]}, {"en": ["Specification", "Thickness: 3 or 6 mm"], "zh": ["规格说明", "厚度：3或6毫米"]}],
     sizes: {"cols": ["测量围度 (cm)", "货号"], "note": "Locking 3mm Or 6mm", "rows": [["20-23 cm", "ECDTHD20-(3 or 6)"], ["24-25 cm", "ECDTHD24-(3 or 6)"], ["26-27 cm", "ECDTHD26-(3 or 6)"], ["28-31 cm", "ECDTHD28-(3 or 6)"], ["32-34 cm", "ECDTHD32-(3 or 6)"], ["35-37 cm", "ECDTHD35-(3 or 6)"], ["38-43 cm", "ECDTHD38-(3 or 6)"], ["44-53 cm", "ECDTHD44-(3 or 6)"]]},
   },
   {
@@ -273,7 +273,7 @@ export const linerProducts = [
     model: "ECFRHD",
     image: "/assets/images/liner/liner-025.webp",
     images: ["/assets/images/liner/liner-025.webp"],
-    specs: [{"en": ["Part ID", "ECFRHD"], "zh": ["型号", "ECFRHD"]}, {"en": ["Specification", "厚度：3或6毫米"], "zh": ["规格说明", "厚度：3或6毫米"]}],
+    specs: [{"en": ["Part ID", "ECFRHD"], "zh": ["型号", "ECFRHD"]}, {"en": ["Specification", "Thickness: 3 or 6 mm"], "zh": ["规格说明", "厚度：3或6毫米"]}],
     sizes: {"cols": ["测量围度 (cm)", "货号"], "note": "Cushion 3mm Or 6mm", "rows": [["20-23 cm", "ECFRHD20-(3 or 6)"], ["24-25 cm", "ECFRHD24-(3 or 6)"], ["26-27 cm", "ECFRHD26-(3 or 6)"], ["28-31 cm", "ECFRHD28-(3 or 6)"], ["32-34 cm", "ECFRHD32-(3 or 6)"], ["35-37 cm", "ECFRHD35-(3 or 6)"], ["38-43 cm", "ECFRHD38-(3 or 6)"], ["44-53 cm", "ECFRHD44-(3 or 6)"]]},
   },
   {
@@ -284,7 +284,7 @@ export const linerProducts = [
     model: "APDT-TP",
     image: "/assets/images/liner/liner-026.webp",
     images: ["/assets/images/liner/liner-026.webp"],
-    specs: [{"en": ["Part ID", "APDT-TP"], "zh": ["型号", "APDT-TP"]}, {"en": ["Specification", "厚度：前6毫米，后3毫米"], "zh": ["规格说明", "厚度：前6毫米，后3毫米"]}],
+    specs: [{"en": ["Part ID", "APDT-TP"], "zh": ["型号", "APDT-TP"]}, {"en": ["Specification", "Thickness: 6 mm front, 3 mm back"], "zh": ["规格说明", "厚度：前6毫米，后3毫米"]}],
   },
   {
     id: "liner-027",
@@ -294,7 +294,7 @@ export const linerProducts = [
     model: "APFR-TP",
     image: "/assets/images/liner/liner-027.webp",
     images: ["/assets/images/liner/liner-027.webp"],
-    specs: [{"en": ["Part ID", "APFR-TP"], "zh": ["型号", "APFR-TP"]}, {"en": ["Specification", "厚度：前6毫米，后3毫米"], "zh": ["规格说明", "厚度：前6毫米，后3毫米"]}],
+    specs: [{"en": ["Part ID", "APFR-TP"], "zh": ["型号", "APFR-TP"]}, {"en": ["Specification", "Thickness: 6 mm front, 3 mm back"], "zh": ["规格说明", "厚度：前6毫米，后3毫米"]}],
   },
   {
     id: "liner-028",
@@ -314,7 +314,7 @@ export const linerProducts = [
     model: "GLBK",
     image: "/assets/images/liner/liner-028.webp",
     images: ["/assets/images/liner/liner-028.webp"],
-    specs: [{"en": ["Part ID", "GLBK"], "zh": ["型号", "GLBK"]}, {"en": ["Specification", "厚度：3或6毫米"], "zh": ["规格说明", "厚度：3或6毫米"]}],
+    specs: [{"en": ["Part ID", "GLBK"], "zh": ["型号", "GLBK"]}, {"en": ["Specification", "Thickness: 3 or 6 mm"], "zh": ["规格说明", "厚度：3或6毫米"]}],
   },
   {
     id: "liner-030",
@@ -324,7 +324,7 @@ export const linerProducts = [
     model: "GLAKHD",
     image: "/assets/images/liner/liner-028.webp",
     images: ["/assets/images/liner/liner-028.webp"],
-    specs: [{"en": ["Part ID", "GLAKHD"], "zh": ["型号", "GLAKHD"]}, {"en": ["Specification", "厚度：3或6毫米"], "zh": ["规格说明", "厚度：3或6毫米"]}],
+    specs: [{"en": ["Part ID", "GLAKHD"], "zh": ["型号", "GLAKHD"]}, {"en": ["Specification", "Thickness: 3 or 6 mm"], "zh": ["规格说明", "厚度：3或6毫米"]}],
   },
   {
     id: "liner-031",
@@ -334,7 +334,7 @@ export const linerProducts = [
     model: "GLBKHD",
     image: "/assets/images/liner/liner-028.webp",
     images: ["/assets/images/liner/liner-028.webp"],
-    specs: [{"en": ["Part ID", "GLBKHD"], "zh": ["型号", "GLBKHD"]}, {"en": ["Specification", "厚度：3或6毫米"], "zh": ["规格说明", "厚度：3或6毫米"]}],
+    specs: [{"en": ["Part ID", "GLBKHD"], "zh": ["型号", "GLBKHD"]}, {"en": ["Specification", "Thickness: 3 or 6 mm"], "zh": ["规格说明", "厚度：3或6毫米"]}],
   },
   {
     id: "liner-032",
@@ -344,7 +344,7 @@ export const linerProducts = [
     model: "PSI",
     image: "/assets/images/liner/liner-032.webp",
     images: ["/assets/images/liner/liner-032.webp"],
-    specs: [{"en": ["Part ID", "PSI"], "zh": ["型号", "PSI"]}, {"en": ["Specification", "厚度：6毫米厚，或6到3毫米厚度渐变"], "zh": ["规格说明", "厚度：6毫米厚，或6到3毫米厚度渐变"]}],
+    specs: [{"en": ["Part ID", "PSI"], "zh": ["型号", "PSI"]}, {"en": ["Specification", "Thickness: 6 mm, or tapered 6 to 3 mm"], "zh": ["规格说明", "厚度：6毫米厚，或6到3毫米厚度渐变"]}],
     sizes: {"cols": ["测量围度 (cm)", "货号"], "note": "Cushion 6mm", "rows": [["16-19 cm", "PSI16-6"], ["20-23 cm", "PSI20-6"], ["24-25 cm", "PSI24-6"], ["26-27 cm", "PSI26-6"], ["28-31 cm", "PSI28-6"], ["32-37 cm", "PSI32-6"], ["38-43 cm", "PSI38-6"], ["44-53 cm", "PSI44-6"]]},
   },
   {
@@ -355,7 +355,7 @@ export const linerProducts = [
     model: "ELDT",
     image: "/assets/images/liner/liner-033.webp",
     images: ["/assets/images/liner/liner-033.webp"],
-    specs: [{"en": ["Part ID", "ELDT"], "zh": ["型号", "ELDT"]}, {"en": ["Specification", "厚度：3或6毫米"], "zh": ["规格说明", "厚度：3或6毫米"]}],
+    specs: [{"en": ["Part ID", "ELDT"], "zh": ["型号", "ELDT"]}, {"en": ["Specification", "Thickness: 3 or 6 mm"], "zh": ["规格说明", "厚度：3或6毫米"]}],
     sizes: {"cols": ["测量围度 (cm)", "货号"], "note": "Locking 3mm, 6mm, 6/3mm Or 9mm", "rows": [["10-15 cm", "N/A"], ["16-19 cm", "ELDT16-(3, 6, or 6/3)"], ["20-23 cm", "ELDT20-(3, 6, or 6/3)"], ["24-25 cm", "ELDT24-(3, 6, 6/3, or 9)"], ["26-27 cm", "ELDT26-(3, 6, or 6/3)"], ["28-31 cm", "ELDT28-(3, 6, 6/3, or 9)"], ["32-34 cm", "ELDT32-(3, 6, or 6/3)"], ["35-37 cm", "ELDT35-(3 or 6)"], ["38-43 cm", "ELDT38-(3, 6, or 6/3)"], ["44-53 cm", "ELDT44-(3, 6, or 6/3)"]]},
   },
   {
@@ -366,7 +366,7 @@ export const linerProducts = [
     model: "ELFR",
     image: "/assets/images/liner/liner-034.webp",
     images: ["/assets/images/liner/liner-034.webp"],
-    specs: [{"en": ["Part ID", "ELFR"], "zh": ["型号", "ELFR"]}, {"en": ["Specification", "厚度：3或6毫米"], "zh": ["规格说明", "厚度：3或6毫米"]}],
+    specs: [{"en": ["Part ID", "ELFR"], "zh": ["型号", "ELFR"]}, {"en": ["Specification", "Thickness: 3 or 6 mm"], "zh": ["规格说明", "厚度：3或6毫米"]}],
     sizes: {"cols": ["测量围度 (cm)", "货号"], "note": "Cushion 3mm, 6mm, 6/3mm Or 9mm", "rows": [["10-15 cm", "ELFR10-(3 or 6)"], ["16-19 cm", "ELFR16-(3, 6, or 6/3)"], ["20-23 cm", "ELFR20-(3, 6, or 6/3)"], ["24-25 cm", "ELFR24-(3, 6, 6/3, or 9)"], ["26-27 cm", "ELFR26-(3, 6, or 6/3)"], ["28-31 cm", "ELFR28-(3, 6, 6/3, or 9)"], ["32-34 cm", "ELFR32-(3, 6, or 6/3)"], ["35-37 cm", "ELFR35-(3 or 6)"], ["38-43 cm", "ELFR38-(3, 6, or 6/3)"], ["44-53 cm", "ELFR44-(3, 6, or 6/3)"]]},
   },
   {
@@ -377,7 +377,7 @@ export const linerProducts = [
     model: "ELPX",
     image: "/assets/images/liner/liner-035.webp",
     images: ["/assets/images/liner/liner-035.webp"],
-    specs: [{"en": ["Part ID", "ELPX"], "zh": ["型号", "ELPX"]}, {"en": ["Specification", "厚度：6毫米"], "zh": ["规格说明", "厚度：6毫米"]}],
+    specs: [{"en": ["Part ID", "ELPX"], "zh": ["型号", "ELPX"]}, {"en": ["Specification", "Thickness: 6 mm"], "zh": ["规格说明", "厚度：6毫米"]}],
     sizes: {"cols": ["测量围度 (cm)", "货号"], "note": "Cushion 6mm Uniform", "rows": [["10-15 cm", "ELPX-10"], ["16-19 cm", "ELPX-16"], ["20-23 cm", "ELPX-20"], ["24-25 cm", "ELPX-24"], ["26-27 cm", "ELPX-26"], ["28-31 cm", "ELPX-28"], ["32-37 cm", "ELPX-32"], ["38-43 cm", "ELPX-38"]]},
   },
   {
@@ -388,7 +388,7 @@ export const linerProducts = [
     model: "EZF",
     image: "/assets/images/liner/liner-036.webp",
     images: ["/assets/images/liner/liner-036.webp"],
-    specs: [{"en": ["Part ID", "EZF"], "zh": ["型号", "EZF"]}, {"en": ["Specification", "厚度：3或6毫米"], "zh": ["规格说明", "厚度：3或6毫米"]}],
+    specs: [{"en": ["Part ID", "EZF"], "zh": ["型号", "EZF"]}, {"en": ["Specification", "Thickness: 3 or 6 mm"], "zh": ["规格说明", "厚度：3或6毫米"]}],
     sizes: {"cols": ["测量围度 (cm)", "货号"], "note": "Locking 3mm Or 6mm", "rows": [["16-19 cm", "EZF16-(3 or 6)"], ["20-23 cm", "EZF20-(3 or 6)"], ["24-25 cm", "EZF24-(3 or 6)"], ["26-27 cm", "EZF26-(3 or 6)"], ["28-31 cm", "EZF28-(3 or 6)"], ["32-34 cm", "EZF32-(3 or 6)"], ["35-37 cm", "EZF35-(3 or 6)"], ["38-43 cm", "EZF38-(3 or 6)"], ["44-53 cm", "EZF44-(3 or 6)"]]},
   },
   {
@@ -440,7 +440,7 @@ export const linerProducts = [
     model: "CLBNDT",
     image: "/assets/images/liner/liner-041.webp",
     images: ["/assets/images/liner/liner-041.webp"],
-    specs: [{"en": ["Part ID", "CLBNDT"], "zh": ["型号", "CLBNDT"]}, {"en": ["Specification", "厚度：3毫米和6毫米"], "zh": ["规格说明", "厚度：3毫米和6毫米"]}],
+    specs: [{"en": ["Part ID", "CLBNDT"], "zh": ["型号", "CLBNDT"]}, {"en": ["Specification", "Thickness: 3 mm and 6 mm"], "zh": ["规格说明", "厚度：3毫米和6毫米"]}],
   },
   {
     id: "liner-042",
@@ -450,7 +450,7 @@ export const linerProducts = [
     model: "CLBNFR",
     image: "/assets/images/liner/liner-041.webp",
     images: ["/assets/images/liner/liner-041.webp"],
-    specs: [{"en": ["Part ID", "CLBNFR"], "zh": ["型号", "CLBNFR"]}, {"en": ["Specification", "厚度：3毫米和6毫米"], "zh": ["规格说明", "厚度：3毫米和6毫米"]}],
+    specs: [{"en": ["Part ID", "CLBNFR"], "zh": ["型号", "CLBNFR"]}, {"en": ["Specification", "Thickness: 3 mm and 6 mm"], "zh": ["规格说明", "厚度：3毫米和6毫米"]}],
   },
   {
     id: "liner-043",
@@ -470,7 +470,7 @@ export const linerProducts = [
     model: "PL-CLBNFR",
     image: "/assets/images/liner/liner-041.webp",
     images: ["/assets/images/liner/liner-041.webp"],
-    specs: [{"en": ["Part ID", "PL-CLBNFR"], "zh": ["型号", "PL-CLBNFR"]}, {"en": ["Specification", "厚度：3毫米"], "zh": ["规格说明", "厚度：3毫米"]}],
+    specs: [{"en": ["Part ID", "PL-CLBNFR"], "zh": ["型号", "PL-CLBNFR"]}, {"en": ["Specification", "Thickness: 3 mm"], "zh": ["规格说明", "厚度：3毫米"]}],
   },
   {
     id: "liner-045",
@@ -480,7 +480,7 @@ export const linerProducts = [
     model: "NFBGDT",
     image: "/assets/images/liner/liner-045.webp",
     images: ["/assets/images/liner/liner-045.webp"],
-    specs: [{"en": ["Part ID", "NFBGDT"], "zh": ["型号", "NFBGDT"]}, {"en": ["Specification", "材质：EZ凝胶"], "zh": ["规格说明", "材质：EZ凝胶"]}],
+    specs: [{"en": ["Part ID", "NFBGDT"], "zh": ["型号", "NFBGDT"]}, {"en": ["Specification", "Material: EZ gel"], "zh": ["规格说明", "材质：EZ凝胶"]}],
   },
   {
     id: "liner-046",
@@ -490,7 +490,7 @@ export const linerProducts = [
     model: "NFBGFR",
     image: "/assets/images/liner/liner-045.webp",
     images: ["/assets/images/liner/liner-045.webp"],
-    specs: [{"en": ["Part ID", "NFBGFR"], "zh": ["型号", "NFBGFR"]}, {"en": ["Specification", "材质：EZ凝胶"], "zh": ["规格说明", "材质：EZ凝胶"]}],
+    specs: [{"en": ["Part ID", "NFBGFR"], "zh": ["型号", "NFBGFR"]}, {"en": ["Specification", "Material: EZ gel"], "zh": ["规格说明", "材质：EZ凝胶"]}],
   },
   {
     id: "liner-047",
@@ -500,7 +500,7 @@ export const linerProducts = [
     model: "PL-NFBGDT",
     image: "/assets/images/liner/liner-045.webp",
     images: ["/assets/images/liner/liner-045.webp"],
-    specs: [{"en": ["Part ID", "PL-NFBGDT"], "zh": ["型号", "PL-NFBGDT"]}, {"en": ["Specification", "材质：EZ凝胶"], "zh": ["规格说明", "材质：EZ凝胶"]}],
+    specs: [{"en": ["Part ID", "PL-NFBGDT"], "zh": ["型号", "PL-NFBGDT"]}, {"en": ["Specification", "Material: EZ gel"], "zh": ["规格说明", "材质：EZ凝胶"]}],
   },
   {
     id: "liner-048",
@@ -510,7 +510,7 @@ export const linerProducts = [
     model: "PL-NFBGFR",
     image: "/assets/images/liner/liner-045.webp",
     images: ["/assets/images/liner/liner-045.webp"],
-    specs: [{"en": ["Part ID", "PL-NFBGFR"], "zh": ["型号", "PL-NFBGFR"]}, {"en": ["Specification", "材质：EZ凝胶"], "zh": ["规格说明", "材质：EZ凝胶"]}],
+    specs: [{"en": ["Part ID", "PL-NFBGFR"], "zh": ["型号", "PL-NFBGFR"]}, {"en": ["Specification", "Material: EZ gel"], "zh": ["规格说明", "材质：EZ凝胶"]}],
   },
   {
     id: "liner-049",
@@ -520,7 +520,7 @@ export const linerProducts = [
     model: "RFX",
     image: "/assets/images/liner/liner-049.webp",
     images: ["/assets/images/liner/liner-049.webp"],
-    specs: [{"en": ["Part ID", "RFX"], "zh": ["型号", "RFX"]}, {"en": ["Specification", "厚度：3毫米"], "zh": ["规格说明", "厚度：3毫米"]}],
+    specs: [{"en": ["Part ID", "RFX"], "zh": ["型号", "RFX"]}, {"en": ["Specification", "Thickness: 3 mm"], "zh": ["规格说明", "厚度：3毫米"]}],
     sizes: {"cols": ["测量围度 (cm)", "货号"], "note": "3mm Uniform Gray Fabric", "rows": [["34-37 cm", "RFX20-3G"], ["36-39 cm", "RFX23-3G"], ["38-42 cm", "RFX26-3G"], ["41-46 cm", "RFX29-3G"], ["45-50 cm", "RFX32-3G"]]},
   },
   {
@@ -531,7 +531,7 @@ export const linerProducts = [
     model: "RFS",
     image: "/assets/images/liner/liner-050.webp",
     images: ["/assets/images/liner/liner-050.webp"],
-    specs: [{"en": ["Part ID", "RFS"], "zh": ["型号", "RFS"]}, {"en": ["Specification", "厚度：3毫米"], "zh": ["规格说明", "厚度：3毫米"]}],
+    specs: [{"en": ["Part ID", "RFS"], "zh": ["型号", "RFS"]}, {"en": ["Specification", "Thickness: 3 mm"], "zh": ["规格说明", "厚度：3毫米"]}],
     sizes: {"cols": ["测量围度 (cm)", "货号"], "note": "3mm Uniform", "rows": [["25-30 cm", "RFS20-3G"], ["31-34 cm", "RFS24-3G"], ["35-37 cm", "RFS26-3G"], ["38-40 cm", "RFS28-3G"], ["41-45 cm", "RFS32-3G"], ["46-60 cm", "RFS38-3G"], ["61-70 cm", "RFS44-3G"]]},
   },
   {
@@ -542,7 +542,7 @@ export const linerProducts = [
     model: "SFX",
     image: "/assets/images/liner/liner-051.webp",
     images: ["/assets/images/liner/liner-051.webp"],
-    specs: [{"en": ["Part ID", "SFX"], "zh": ["型号", "SFX"]}, {"en": ["Specification", "厚度：3毫米"], "zh": ["规格说明", "厚度：3毫米"]}],
+    specs: [{"en": ["Part ID", "SFX"], "zh": ["型号", "SFX"]}, {"en": ["Specification", "Thickness: 3 mm"], "zh": ["规格说明", "厚度：3毫米"]}],
     sizes: {"cols": ["测量围度 (cm)", "货号"], "note": "3mm Uniform Beige Fabric", "rows": [["34-37 cm", "SFX20-3B"], ["36-39 cm", "SFX23-3B"], ["38-42 cm", "SFX26-3B"], ["41-46 cm", "SFX29-3B"], ["45-50 cm", "SFX32-3B"]]},
   },
   {
@@ -553,7 +553,7 @@ export const linerProducts = [
     model: "SFB",
     image: "/assets/images/liner/liner-052.webp",
     images: ["/assets/images/liner/liner-052.webp"],
-    specs: [{"en": ["Part ID", "SFB"], "zh": ["型号", "SFB"]}, {"en": ["Specification", "厚度：2毫米"], "zh": ["规格说明", "厚度：2毫米"]}],
+    specs: [{"en": ["Part ID", "SFB"], "zh": ["型号", "SFB"]}, {"en": ["Specification", "Thickness: 2 mm"], "zh": ["规格说明", "厚度：2毫米"]}],
     sizes: {"cols": ["测量围度 (cm)", "货号"], "note": "2mm Uniform", "rows": [["25-30 cm", "SFB(HD)20-2"], ["31-34 cm", "SFB(HD)24-2"], ["35-37 cm", "SFB(HD)26-2"], ["38-40 cm", "SFB(HD)28-2"], ["41-45cm", "SFB(HD)32-2"]]},
   },
   {
@@ -564,7 +564,7 @@ export const linerProducts = [
     model: "SFBHD",
     image: "/assets/images/liner/liner-053.webp",
     images: ["/assets/images/liner/liner-053.webp"],
-    specs: [{"en": ["Part ID", "SFBHD"], "zh": ["型号", "SFBHD"]}, {"en": ["Specification", "厚度：2毫米"], "zh": ["规格说明", "厚度：2毫米"]}],
+    specs: [{"en": ["Part ID", "SFBHD"], "zh": ["型号", "SFBHD"]}, {"en": ["Specification", "Thickness: 2 mm"], "zh": ["规格说明", "厚度：2毫米"]}],
   },
   {
     id: "liner-054",
@@ -574,7 +574,7 @@ export const linerProducts = [
     model: "SFK",
     image: "/assets/images/liner/liner-054.webp",
     images: ["/assets/images/liner/liner-054.webp"],
-    specs: [{"en": ["Part ID", "SFK"], "zh": ["型号", "SFK"]}, {"en": ["Specification", "厚度：3或6毫米"], "zh": ["规格说明", "厚度：3或6毫米"]}],
+    specs: [{"en": ["Part ID", "SFK"], "zh": ["型号", "SFK"]}, {"en": ["Specification", "Thickness: 3 or 6 mm"], "zh": ["规格说明", "厚度：3或6毫米"]}],
     sizes: {"cols": ["测量围度 (cm)", "货号"], "note": "3mm Or 6mm Uniform", "rows": [["20-24 cm", "SFK16-(3 or 6)"], ["25-30 cm", "SFK20-(3 or 6)"], ["31-34 cm", "SFK24-(3 or 6)"], ["35-37 cm", "SFK26-(3 or 6)"], ["38-40 cm", "SFK28-(3 or 6)"], ["41-45 cm", "SFK32-(3 or 6)"], ["46-60 cm", "SFK38-(3 or 6)"], ["61-70 cm", "SFK44-(3 or 6)"]]},
   },
   {
@@ -606,7 +606,7 @@ export const linerProducts = [
     model: "SFR",
     image: "/assets/images/liner/liner-057.webp",
     images: ["/assets/images/liner/liner-057.webp"],
-    specs: [{"en": ["Part ID", "SFR"], "zh": ["型号", "SFR"]}, {"en": ["Specification", "厚度：3或6毫米"], "zh": ["规格说明", "厚度：3或6毫米"]}],
+    specs: [{"en": ["Part ID", "SFR"], "zh": ["型号", "SFR"]}, {"en": ["Specification", "Thickness: 3 or 6 mm"], "zh": ["规格说明", "厚度：3或6毫米"]}],
     sizes: {"cols": ["测量围度 (cm)", "货号"], "note": "3mm Or 6mm Uniform", "rows": [["16-19 cm", "SFR10-(3 or 6)"], ["20-24 cm", "SFR16-(3 or 6)"], ["25-30 cm", "SFR20-(3 or 6)"], ["31-34 cm", "SFR24-(3 or 6)"], ["35-37 cm", "SFR26-(3 or 6)"], ["38-40 cm", "SFR28-(3 or 6)"], ["41-45 cm", "SFR32-(3 or 6)"], ["46-60 cm", "SFR38-(3 or 6)"], ["61-70 cm", "SFR44-(3 or 6)"]]},
   },
   {
@@ -617,7 +617,7 @@ export const linerProducts = [
     model: "SFS",
     image: "/assets/images/liner/liner-058.webp",
     images: ["/assets/images/liner/liner-058.webp"],
-    specs: [{"en": ["Part ID", "SFS"], "zh": ["型号", "SFS"]}, {"en": ["Specification", "厚度：3或6毫米"], "zh": ["规格说明", "厚度：3或6毫米"]}],
+    specs: [{"en": ["Part ID", "SFS"], "zh": ["型号", "SFS"]}, {"en": ["Specification", "Thickness: 3 or 6 mm"], "zh": ["规格说明", "厚度：3或6毫米"]}],
     sizes: {"cols": ["测量围度 (cm)", "货号"], "note": "3mm Or 6mm Uniform", "rows": [["20-24 cm", "SFS16-(3 or 6)"], ["25-30 cm", "SFS20-(3 or 6)"], ["31-34 cm", "SFS24-(3 or 6)"], ["35-37 cm", "SFS26-(3 or 6)"], ["38-40 cm", "SFS28-(3 or 6)"], ["41-45 cm", "SFS32-(3 or 6)"], ["46-60 cm", "SFS38-(3 or 6)"], ["61-70 cm", "SFS44-(3 or 6)"]]},
   },
   {
@@ -628,7 +628,7 @@ export const linerProducts = [
     model: "SLE",
     image: "/assets/images/liner/liner-059.webp",
     images: ["/assets/images/liner/liner-059.webp"],
-    specs: [{"en": ["Part ID", "SLE"], "zh": ["型号", "SLE"]}, {"en": ["Specification", "厚度：6毫米"], "zh": ["规格说明", "厚度：6毫米"]}],
+    specs: [{"en": ["Part ID", "SLE"], "zh": ["型号", "SLE"]}, {"en": ["Specification", "Thickness: 6 mm"], "zh": ["规格说明", "厚度：6毫米"]}],
   },
   {
     id: "liner-060",
@@ -638,7 +638,7 @@ export const linerProducts = [
     model: "VIVA",
     image: "/assets/images/liner/liner-055.webp",
     images: ["/assets/images/liner/liner-055.webp"],
-    specs: [{"en": ["Part ID", "VIVA"], "zh": ["型号", "VIVA"]}, {"en": ["Specification", "厚度：3或6毫米"], "zh": ["规格说明", "厚度：3或6毫米"]}],
+    specs: [{"en": ["Part ID", "VIVA"], "zh": ["型号", "VIVA"]}, {"en": ["Specification", "Thickness: 3 or 6 mm"], "zh": ["规格说明", "厚度：3或6毫米"]}],
   },
   {
     id: "liner-061",
