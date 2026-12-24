@@ -8,8 +8,15 @@ export const MATERIALS = {
   AL: { zh: '铝合金', en: 'Aluminum alloy' },
 };
 
-// 已启用合并的组：分类::基础型号
-export const MERGED_GROUPS = ['knee-joints::4A20'];
+// 已启用合并的组：分类::基础型号 + 允许并入的材质后缀
+// 只合并「图片相同、名称相同、仅材质不同」的款式；3A21-AL 是另一款产品（外形/图片都不同），单独保留
+export const MERGED_GROUPS = [
+  { key: 'knee-joints::4A20', materials: ['SS', 'TI'] },
+  { key: 'knee-joints::4A30', materials: ['SS', 'TI'] },
+  { key: 'knee-joints::3A17', materials: ['SS', 'TI'] },
+  { key: 'knee-joints::3A15', materials: ['SS', 'TI'] },
+  { key: 'knee-joints::3A21', materials: ['SS', 'TI'] },
+];
 
 // "4A20-SS" -> { base: "4A20", suffix: "SS", raw: "SS" }；无后缀或后缀不认识时返回 null
 export function splitModel(model) {
@@ -32,7 +39,8 @@ export function buildCatalog(products) {
   for (const p of products) {
     const sm = splitModel(p.model);
     const key = sm ? `${p.cat}::${sm.base}` : null;
-    if (key && MERGED_GROUPS.includes(key)) {
+    const group = key ? MERGED_GROUPS.find((g) => g.key === key && g.materials.includes(sm.suffix)) : null;
+    if (group) {
       if (!groups.has(key)) {
         const entry = { key, cat: p.cat, base: sm.base, variants: [] };
         groups.set(key, entry);
