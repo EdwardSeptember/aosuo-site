@@ -24,6 +24,7 @@ const UI = {
   qty: { zh: '数量', en: 'Quantity' },
   unit: { zh: '件', en: 'pcs' },
   whatsapp: { zh: 'WhatsApp 咨询', en: 'WhatsApp us' },
+  unitPrice: { zh: '单价', en: 'Unit price' },
   note: {
     zh: '价格与交期随配置和数量变化，工作日 1 天内回复；也支持 OEM / ODM 与中性包装。',
     en: 'Price and lead time depend on configuration and quantity. We reply within one working day; OEM / ODM and neutral packing available.',
@@ -168,6 +169,12 @@ export default function ProductDetailPage() {
                 <span className="pd-model">
                   <small>{pick(UI.model, lang)}</small>
                   {product.model}
+                </span>
+              )}
+              {product.price && Number(product.price.amount) > 0 && (
+                <span className="pd-price">
+                  <small>{pick(UI.unitPrice, lang)}</small>
+                  <b>{(product.price.currency === 'USD' ? '$' : `${product.price.currency} `) + Number(product.price.amount).toFixed(2)}</b>
                 </span>
               )}
               <span className="pd-cert">

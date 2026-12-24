@@ -86,6 +86,7 @@ async function handleQuote(request, env) {
       const qty = Math.floor(Number(it.qty));
       const name = str(it.zh || it.en || it.id, 200);
       if (!name) return null;
+      const pr = Number(it.price);
       return {
         idx: Number(it.idx) || 0,
         zh: str(it.zh, 200),
@@ -93,6 +94,7 @@ async function handleQuote(request, env) {
         model: str(it.model, 80),
         spec: str(it.spec, 120),
         qty: Number.isFinite(qty) && qty > 0 ? Math.min(qty, MAX_QTY) : 1,
+        price: Number.isFinite(pr) && pr > 0 ? Math.round(pr * 100) / 100 : null,
       };
     })
     .filter(Boolean);
@@ -112,6 +114,11 @@ async function handleQuote(request, env) {
         totalQty: '合计数量', total: '总价', title: '新的询价单', sub: '来自 AOSUO 官网询价单模块' };
 
   const totalQty = items.reduce((s, it) => s + it.qty, 0);
+  const currency = 'USD,CNY,EUR,GBP,AUD,CAD'.includes(String(body.currency || '')) ? String(body.currency) : 'USD';
+  const hasPriced = items.some((it) => it.price != null);
+  const hasTbd = items.some((it) => it.price == null);
+  const subtotal = items.reduce((s, it) => s + (it.price ? it.price * it.qty : 0), 0);
+  const money = (n) => (currency === 'USD' ? '$' : `${currency} `) + Number(n).toFixed(2);
 
   const rowsHtml = items.map((it) => `
       <tr>
@@ -123,8 +130,8 @@ async function handleQuote(request, env) {
         <td style="padding:8px 6px;border-bottom:1px solid #e7e5e0;vertical-align:top;white-space:nowrap">${esc(it.model || '—')}</td>
         <td style="padding:8px 6px;border-bottom:1px solid #e7e5e0;vertical-align:top">${esc(it.spec || '—')}</td>
         <td style="padding:8px 6px;border-bottom:1px solid #e7e5e0;vertical-align:top;text-align:right">${it.qty}</td>
-        <td style="padding:8px 6px;border-bottom:1px solid #e7e5e0;vertical-align:top;text-align:right;color:#8a8a8e;font-style:italic">${esc(L.tbd)}</td>
-        <td style="padding:8px 6px;border-bottom:1px solid #e7e5e0;vertical-align:top;text-align:right;color:#8a8a8e;font-style:italic">TBD</td>
+        <td style="padding:8px 6px;border-bottom:1px solid #e7e5e0;vertical-align:top;text-align:right${it.price == null ? ';color:#8a8a8e;font-style:italic' : ''}">${it.price == null ? esc(L.tbd) : esc(money(it.price))}</td>
+        <td style="padding:8px 6px;border-bottom:1px solid #e7e5e0;vertical-align:top;text-align:right${it.price == null ? ';color:#8a8a8e;font-style:italic' : ''}">${it.price == null ? 'TBD' : esc(money(it.price * it.qty))}</td>
       </tr>`).join('');
 
   const html = `<!doctype html><html><body style="margin:0;padding:24px;background:#f6f5f1;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;color:#1b1b1d">
@@ -171,7 +178,7 @@ async function handleQuote(request, env) {
         <td style="text-align:right;color:#55555a">${esc(L.totalQty)}：<b style="color:#1b1b1d">${totalQty} pcs</b></td>
       </tr>
       <tr>
-        <td style="text-align:right;padding-top:6px;font-weight:600">${esc(L.total)}：<span style="color:#8a8a8e;font-style:italic;font-weight:400">${esc(L.tbdLong)}</span></td>
+        <td style="text-align:right;padding-top:6px;font-weight:600">${esc(L.total)}：${hasPriced ? esc(money(subtotal)) : ''}${hasPriced && hasTbd ? ` <span style="color:#8a8a8e;font-weight:400">+ ${esc(L.tbdLong)}</span>` : ''}${!hasPriced ? `<span style="color:#8a8a8e;font-style:italic;font-weight:400">${esc(L.tbdLong)}</span>` : ''}</td>
       </tr>
     </table>
 

@@ -149,7 +149,7 @@ async function createProduct(token, data) {
     await putFile(token, 'public' + path, await blobToB64(data.blob), `管理后台：新增产品主图 ${id}`);
     imageUrl = path;
   }
-  const block = [
+  const lines = [
     '  {',
     `    id: ${JSON.stringify(id)},`,
     `    cat: ${JSON.stringify(data.cat)},`,
@@ -158,15 +158,79 @@ async function createProduct(token, data) {
     `    model: ${JSON.stringify(data.model)},`,
     `    image: ${JSON.stringify(imageUrl)},`,
     `    images: ${JSON.stringify(imageUrl ? [imageUrl] : [])},`,
-    `    specs: ${JSON.stringify([{ en: ['Item NO.', data.model], zh: ['型号', data.model] }])},`,
-    '  },',
-    '',
-  ].join('\n');
+  ];
+  const price = normalizePrice(data.price, data.currency);
+  if (price) lines.push(`    price: ${JSON.stringify(price)},`);
+  lines.push(`    specs: ${JSON.stringify([{ en: ['Item NO.', data.model], zh: ['型号', data.model] }])},`);
+  if (data.sizes) lines.push(`    sizes: ${JSON.stringify(data.sizes)},`);
+  lines.push('  },', '');
+  const block = lines.join('\n');
   const f = await getFile(token, 'src/data/products.js');
   const idx = f.text.lastIndexOf('];');
   const next = f.text.slice(0, idx) + block + f.text.slice(idx);
   await putFile(token, 'src/data/products.js', enc(next), `管理后台：新增产品 ${data.zh} ${data.model}`, f.sha);
   return { id, image: imageUrl };
+}
+
+/* ---------- 价格 ---------- */
+
+const CURRENCIES = ['USD', 'CNY', 'EUR', 'GBP', 'AUD', 'CAD'];
+
+// 统一成 { amount, currency }；amount 为空/0/非数字时返回 null（表示不展示单价）
+function normalizePrice(amount, currency) {
+  const n = Number(String(amount ?? '').trim());
+  if (!Number.isFinite(n) || n <= 0) return null;
+  return { amount: Math.round(n * 100) / 100, currency: CURRENCIES.includes(currency) ? currency : 'USD' };
+}
+
+// 修改已有产品的单价：有 price 行就替换，没有就插在 model 行后面
+async function savePrice(token, product, amount, currency) {
+  const hit = await findFileOf(token, product.id);
+  if (!hit) throw new Error('没找到这款产品的数据');
+  const loc = locate(hit.text, product.id);
+  let block = hit.text.slice(loc.start, loc.end);
+  const price = normalizePrice(amount, currency);
+  const existing = block.match(/^([ \t]*)price:[^\n]*$/m);
+  if (!price) {
+    if (!existing) return;
+    block = block.replace(/\n[ \t]*price:[^\n]*?(?=,?\n)/, '');
+  } else {
+    const line = `price: ${JSON.stringify(price)},`;
+    if (existing) {
+      block = block.replace(/^([ \t]*)price:[^\n]*$/m, `$1${line}`);
+    } else {
+      const m = block.match(/^([ \t]*)model:[^\n]*$/m);
+      if (!m) throw new Error('产品数据里没有 model 字段，无法写入价格');
+      block = block.replace(m[0], `${m[0]}\n${m[1]}${line}`);
+    }
+  }
+  const next = hit.text.slice(0, loc.start) + block + hit.text.slice(loc.end);
+  await putFile(token, hit.file, enc(next), `管理后台：${price ? '设置' : '清除'}单价 ${product.id}${price ? `（${price.currency} ${price.amount}）` : ''}`, hit.sha);
+}
+
+/* ---------- 尺码 / 规格表（与产品数据里 sizes 字段同结构） ---------- */
+
+function parseSizeTable(colsText, rowsText) {
+  const cols = String(colsText || '').split(/[,，\t]/).map((s) => s.trim()).filter(Boolean);
+  const rows = String(rowsText || '')
+    .split(/\r?\n/)
+    .map((l) => l.split(/\t|,|，/).map((c) => c.trim()))
+    .filter((r) => r.some((c) => c !== ''));
+  return { cols, rows };
+}
+
+// 校验尺码表，返回 { ok, sizes, msg }
+function checkSizes(colsText, rowsText) {
+  const { cols, rows } = parseSizeTable(colsText, rowsText);
+  if (!rows.length) return { ok: true, sizes: null };
+  if (!cols.length) return { ok: false, msg: '请填写列名（默认「规格」）' };
+  for (let i = 0; i < rows.length; i += 1) {
+    if (rows[i].length !== cols.length) {
+      return { ok: false, msg: `第 ${i + 1} 行有 ${rows[i].length} 列，应与列名数量 ${cols.length} 一致` };
+    }
+    if (rows[i].some((c) => c === '')) return { ok: false, msg: `第 ${i + 1} 行有空格子` };
+  }
+  return { ok: true, sizes: { cols, rows } };
 }
 
 /* ---------- 图片压缩 ---------- */
@@ -185,7 +249,10 @@ async function toWebp(file, max = 900, q = 0.86) {
   return new Promise((res) => c.toBlob(res, 'image/webp', q));
 }
 
-const emptyForm = { cat: 'prosthetic-feet', zh: '', en: '', model: '', file: null, blob: null, preview: '' };
+const emptyForm = {
+  cat: 'prosthetic-feet', zh: '', en: '', model: '', file: null, blob: null, preview: '',
+  price: '', currency: 'USD', sizeCols: '规格', sizeRows: '',
+};
 
 export default function AdminDock() {
   const { lang } = useLang();
@@ -344,6 +411,12 @@ export default function AdminDock() {
       say('请填写中文名、英文名和型号');
       return;
     }
+    const sz = checkSizes(form.sizeCols, form.sizeRows);
+    if (!sz.ok) {
+      say(sz.msg);
+      return;
+    }
+    const price = normalizePrice(form.price, form.currency);
     guard(async () => {
       const res = await createProduct(token, {
         cat: form.cat,
@@ -351,6 +424,9 @@ export default function AdminDock() {
         en: form.en.trim(),
         model: form.model.trim(),
         blob: form.blob,
+        price: form.price,
+        currency: form.currency,
+        sizes: sz.sizes,
       });
       setAdded((a) => [{
         id: res.id,
@@ -360,11 +436,25 @@ export default function AdminDock() {
         model: form.model.trim(),
         image: res.image,
         images: res.image ? [res.image] : [],
+        price: price || undefined,
         specs: [],
+        sizes: sz.sizes || undefined,
       }, ...a]);
       setForm(emptyForm);
       setAdding(false);
       say('已新增，约 1–2 分钟后上线');
+    });
+  };
+
+  const commitPrice = (p, value, currency) => {
+    const next = normalizePrice(value, currency) || '';
+    const cur = p.price && p.price.amount ? p.price : null;
+    const same = cur ? (String(cur.amount) === String(next) && cur.currency === currency) : next === '';
+    if (same) return;
+    guard(async () => {
+      await savePrice(token, p, value, currency);
+      setOverrides((o) => ({ ...o, [p.id]: { ...o[p.id], price: normalizePrice(value, currency) } }));
+      say(next === '' ? '已清除单价，约 1–2 分钟后上线' : '单价已保存，约 1–2 分钟后上线');
     });
   };
 
@@ -470,6 +560,33 @@ export default function AdminDock() {
                   }}
                 />
               </div>
+
+              <div className="admin-new-grid">
+                <label>
+                  <span>单价（可不填，填了会显示在报价单和产品页）</span>
+                  <span className="admin-price-row">
+                    <input className="admin-input" inputMode="decimal" placeholder="例如 120" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value.replace(/[^\d.]/g, '') })} />
+                    <select className="admin-input" value={form.currency} onChange={(e) => setForm({ ...form, currency: e.target.value })}>
+                      {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                    </select>
+                  </span>
+                </label>
+                <label>
+                  <span>尺码表列名（逗号分隔，可留空用默认「规格」）</span>
+                  <input className="admin-input" placeholder="规格，或 测量围度 (cm),货号" value={form.sizeCols} onChange={(e) => setForm({ ...form, sizeCols: e.target.value })} />
+                </label>
+              </div>
+              <label className="admin-sizes">
+                <span>尺码表（每行一条，列之间用 Tab 或逗号分隔；直接从 Excel 粘贴即可；留空 = 没有尺码）</span>
+                <textarea
+                  className="admin-input admin-sizes-area"
+                  rows={4}
+                  placeholder={'20-21 cm,USLSL20\n22-23 cm,USLSL22'}
+                  value={form.sizeRows}
+                  onChange={(e) => setForm({ ...form, sizeRows: e.target.value })}
+                />
+              </label>
+
               <button className="admin-btn" type="button" disabled={busy} onClick={submitNew}>保存并发布</button>
             </div>
           )}
@@ -479,6 +596,7 @@ export default function AdminDock() {
               const ov = overrides[p.id] || {};
               const img = ov.image || p.image;
               const model = ov.model ?? p.model;
+              const price = ov.price !== undefined ? ov.price : p.price;
               return (
                 <div className="admin-item" key={p.id}>
                   <div className="admin-thumb">{img ? <img src={img} alt="" /> : <span>AOSUO</span>}</div>
@@ -493,6 +611,27 @@ export default function AdminDock() {
                         onBlur={(e) => commitModel({ ...p, model }, e.target.value)}
                         onKeyDown={(e) => { if (e.key === 'Enter') e.target.blur(); }}
                       />
+                      <span className="admin-price-row">
+                        <input
+                          className="admin-input admin-price"
+                          inputMode="decimal"
+                          placeholder="单价"
+                          defaultValue={price && price.amount ? String(price.amount) : ''}
+                          key={`${p.id}-${price ? `${price.currency}-${price.amount}` : 'none'}`}
+                          onBlur={(e) => commitPrice(p, e.target.value, (price && price.currency) || 'USD')}
+                          onKeyDown={(e) => { if (e.key === 'Enter') e.target.blur(); }}
+                        />
+                        <select
+                          className="admin-input admin-cur"
+                          value={(price && price.currency) || 'USD'}
+                          onChange={(e) => {
+                            const amount = price && price.amount ? String(price.amount) : '';
+                            commitPrice(p, amount, e.target.value);
+                          }}
+                        >
+                          {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                        </select>
+                      </span>
                       <button className="admin-btn admin-btn-sm" type="button" onClick={() => { fileRef.current.dataset.pid = p.id; fileRef.current.click(); }}>换图</button>
                       <button className="admin-btn admin-btn-sm admin-danger" type="button" onClick={() => del({ ...p, model })}>删除</button>
                     </div>

@@ -62,6 +62,8 @@ const UI = {
   colSub: { zh: '小计', en: 'Subtotal' },
   tbd: { zh: '待核价', en: 'TBD' },
   tbdLong: { zh: '待核价 / TBD', en: 'TBD' },
+  terms1p: { zh: '标注单价的以本单为准，有效期 30 天；标注「待核价」的由 AOSUO 销售确认后生效。', en: 'Prices shown are valid for 30 days; lines marked TBD are confirmed by AOSUO sales.' },
+  tbdSub: { zh: '待核价', en: 'TBD' },
   terms: { zh: '条款与说明', en: 'Terms & Notes' },
   terms1: { zh: '本单为询价单，单价由 AOSUO 销售确认后生效，不构成最终报价。', en: 'This is a request for quotation. Unit prices become binding only after confirmation by AOSUO sales.' },
   terms2: { zh: '报价有效期 30 天；价格为出厂价，不含运费、税费与保险。', en: 'Quotation valid for 30 days; prices are ex-works, excluding freight, taxes and insurance.' },
@@ -130,6 +132,7 @@ export default function QuotePage() {
 
   const rows = useMemo(() => items.map((it, i) => {
     const p = byId.get(it.id);
+    const pr = p && p.price && Number(p.price.amount) > 0 ? p.price : null;
     return {
       idx: i + 1,
       id: it.id,
@@ -138,8 +141,16 @@ export default function QuotePage() {
       model: p && p.model ? p.model : '',
       spec: it.spec,
       qty: it.qty,
+      price: pr ? Number(pr.amount) : null,
+      currency: pr ? (pr.currency || 'USD') : '',
     };
   }), [items]);
+
+  const cur = (rows.find((r) => r.currency) || {}).currency || 'USD';
+  const money = (n) => `${cur === 'USD' ? '$' : `${cur} `}${Number(n).toFixed(2)}`;
+  const hasPriced = rows.some((r) => r.price != null);
+  const hasTbd = rows.some((r) => r.price == null);
+  const subtotal = rows.reduce((s, r) => s + (r.price ? r.price * r.qty : 0), 0);
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
@@ -166,7 +177,8 @@ export default function QuotePage() {
       `${pick(UI.country, lang)}: ${form.country}`,
       `${pick(UI.notes, lang)}: ${form.notes}`,
       '',
-      rows.map((r) => `${r.idx}. ${r.zh} ${r.model} ${r.spec} x ${r.qty}`).join('\n'),
+      rows.map((r) => `${r.idx}. ${r.zh} ${r.model} ${r.spec} x ${r.qty}${r.price != null ? ` @ ${r.currency} ${r.price}` : ''}`).join('\n'),
+      hasPriced ? `${pick(UI.total, lang)}: ${money(subtotal)}` : '',
     ].join('\n');
     return `mailto:${links.email}?subject=${encodeURIComponent(`${lang === 'zh' ? '询价单' : 'Quote request'} ${rec.no}`)}&body=${encodeURIComponent(body)}`;
   }, [form, rows, rec, lang]);
@@ -178,7 +190,7 @@ export default function QuotePage() {
       const res = await fetch('/api/quote', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ no: rec.no, date: rec.date, lang, ...form, items: rows }),
+        body: JSON.stringify({ no: rec.no, date: rec.date, lang, currency: cur, subtotal: hasPriced ? subtotal : null, ...form, items: rows.map((r) => ({ ...r, price: r.price })) }),
       });
       const data = await res.json().catch(() => ({}));
       if (res.status === 503 && data.code === 'MAIL_NOT_CONFIGURED') {
@@ -349,8 +361,17 @@ export default function QuotePage() {
                       <td>{r.model || '—'}</td>
                       <td>{r.spec || '—'}</td>
                       <td className="r">{r.qty}</td>
-                      <td className="r ql-tbd">{pick(UI.tbd, lang)}</td>
-                      <td className="r ql-tbd">TBD</td>
+                      {r.price != null ? (
+                        <>
+                          <td className="r">{money(r.price)}</td>
+                          <td className="r">{money(r.price * r.qty)}</td>
+                        </>
+                      ) : (
+                        <>
+                          <td className="r ql-tbd">{pick(UI.tbd, lang)}</td>
+                          <td className="r ql-tbd">TBD</td>
+                        </>
+                      )}
                     </tr>
                   ))}
                 </tbody>
@@ -360,14 +381,21 @@ export default function QuotePage() {
                 <div className="ql-terms">
                   <b>{pick(UI.terms, lang)}</b>
                   <ul>
-                    <li>{pick(UI.terms1, lang)}</li>
+                    <li>{hasPriced ? pick(UI.terms1p, lang) : pick(UI.terms1, lang)}</li>
                     <li>{pick(UI.terms2, lang)}</li>
                     <li>{pick(UI.terms3, lang)}</li>
                   </ul>
                 </div>
                 <div className="ql-totals">
                   <div className="ql-tot-row"><span>{pick(UI.totalQty, lang)}</span><span>{totalQty} {pick(UI.unit, lang)}</span></div>
-                  <div className="ql-tot-row grand"><span>{pick(UI.total, lang)}</span><span className="ql-tbd">{pick(UI.tbdLong, lang)}</span></div>
+                  <div className="ql-tot-row grand">
+                    <span>{pick(UI.total, lang)}</span>
+                    <span>
+                      {hasPriced ? money(subtotal) : ''}
+                      {hasPriced && hasTbd ? <em className="ql-mixed"> + {pick(UI.tbdLong, lang)}</em> : null}
+                      {!hasPriced ? <span className="ql-tbd">{pick(UI.tbdLong, lang)}</span> : null}
+                    </span>
+                  </div>
                 </div>
               </div>
 

@@ -250,6 +250,7 @@
 .ql-tot-row { display: flex; justify-content: space-between; padding: 5px 0; color: var(--text-2); }
 .ql-tot-row.grand { border-top: 1px solid var(--line); margin-top: 5px; padding-top: 9px; font-size: 12.5px; font-weight: 600; color: var(--text); }
 .ql-tot-row.grand .ql-tbd { font-weight: 400; }
+.ql-mixed { font-style: normal; font-weight: 400; color: var(--text-3); }
 
 .ql-sheet-foot {
   margin-top: 22px;
