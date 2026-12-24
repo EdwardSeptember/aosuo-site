@@ -106,8 +106,10 @@ git push
 
 ## 七、网页右下角的管理入口（不用碰代码）
 
-页面右下角有个「登录」按钮：用 GitHub 令牌登录后可以直接改**型号、主图**，也能**新增 / 删除产品**，改动会以一次提交写回仓库并自动上线（1–2 分钟）。
+页面右下角有个「登录」按钮：输入管理密码 `666666` 就能进入后台，直接改**型号、主图**，也能**新增 / 删除产品**。改动会以一次提交写回 GitHub 仓库，Cloudflare 随后自动重新构建上线（约 1–2 分钟）。
 
-- 令牌：GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token，Repository access 只选 `aosuo-site`，Contents 权限选 Read and write。
-- 令牌只存在浏览器本地（localStorage），换电脑或清缓存后重新粘贴一次即可。
+- 密码校验和 GitHub 写入都走同一个 Worker（`worker/index.js`），GitHub 令牌以 Cloudflare「机密」的形式存在服务端（变量名 `GITHUB_TOKEN`），不进仓库、不进网页前端。要改密码改 `worker/index.js` 里的 `PASSWORD` 后推送即可。
+- 如果登录时报「服务器还没配置 GITHUB_TOKEN 机密」：到 Cloudflare 控制台 → Workers 和 Pages → `aosuo-site` → 设置 → 变量和机密 → 添加，类型选机密，名称 `GITHUB_TOKEN`，值为一个有 `aosuo-site` 写权限的 GitHub 令牌，保存并部署。
+- 浏览器只在本地记住密码（localStorage），换电脑或清缓存后重新输入一次即可。
 - 删除产品会从 `src/data/*.js` 里移除那一块；新增产品统一追加到 `src/data/products.js` 末尾，图片存到 `public/assets/images/catalog/`。
+- 后台列表一次最多显示 120 条，用搜索框或系列下拉找具体产品。
