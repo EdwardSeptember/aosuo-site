@@ -106,7 +106,7 @@ git push
 
 ## 七、网页右下角的管理入口（不用碰代码）
 
-页面右下角有个「登录」按钮：输入管理密码 `666666` 就能进入后台，直接改**型号、主图**，也能**新增 / 删除产品**。改动会以一次提交写回 GitHub 仓库，Cloudflare 随后自动重新构建上线（约 1–2 分钟）。
+页面最底部页脚右下角有个不起眼的「管理」（英文界面为 Admin）文字链接：点击后输入管理密码 `666666` 就能进入后台，直接改**型号、主图**，也能**新增 / 删除产品**。改动会以一次提交写回 GitHub 仓库，Cloudflare 随后自动重新构建上线（约 1–2 分钟）。
 
 - 密码校验和 GitHub 写入都走同一个 Worker（`worker/index.js`），GitHub 令牌以 Cloudflare「机密」的形式存在服务端（变量名 `GITHUB_TOKEN`），不进仓库、不进网页前端。要改密码改 `worker/index.js` 里的 `PASSWORD` 后推送即可。
 - 如果登录时报「服务器还没配置 GITHUB_TOKEN 机密」：到 Cloudflare 控制台 → Workers 和 Pages → `aosuo-site` → 设置 → 变量和机密 → 添加，类型选机密，名称 `GITHUB_TOKEN`，值为一个有 `aosuo-site` 写权限的 GitHub 令牌，保存并部署。
