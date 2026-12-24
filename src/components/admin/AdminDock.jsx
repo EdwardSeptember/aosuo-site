@@ -6,7 +6,7 @@ import './admin.css';
 /* ---------- GitHub 仓库配置 ---------- */
 const REPO = 'EdwardSeptember/aosuo-site';
 const BRANCH = 'main';
-const TOKEN_KEY = 'edward_admin_token';
+const TOKEN_KEY = 'edward_admin_key';
 const DATA_FILES = [
   'src/data/products.js',
   'src/data/knees.js',
@@ -36,20 +36,31 @@ const blobToB64 = async (blob) => {
   return btoa(bin);
 };
 
-/* ---------- GitHub API ---------- */
-async function gh(token, path, init = {}) {
-  const res = await fetch(`https://api.github.com/repos/${REPO}/contents/${path}`, {
+/* ---------- 管理接口（经同域 Worker 代理，GitHub 令牌只存在服务端） ---------- */
+const API = `/api/gh/repos/${REPO}/contents/`;
+
+async function gh(key, path, init = {}) {
+  const res = await fetch(`${API}${path}`, {
     ...init,
+    cache: 'no-store',
     headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: 'application/vnd.github+json',
+      'x-admin-key': key,
+      Accept: 'application/json',
       'Content-Type': 'application/json',
       ...(init.headers || {}),
     },
   });
-  if (res.status === 401 || res.status === 403) throw new Error('TOKEN');
+  if (res.status === 401) throw new Error('KEY');
   if (res.status === 404) return null;
-  if (!res.ok) throw new Error(`GitHub ${res.status} ${(await res.text()).slice(0, 100)}`);
+  if (!res.ok) {
+    let msg = '';
+    try {
+      msg = (await res.json()).error || '';
+    } catch (e) {
+      msg = '';
+    }
+    throw new Error(msg || `请求失败（${res.status}）`);
+  }
   return res.json();
 }
 async function getFile(token, path) {
@@ -183,7 +194,6 @@ export default function AdminDock() {
   const [loginOpen, setLoginOpen] = useState(false);
   const [tokenInput, setTokenInput] = useState('');
   const [remember, setRemember] = useState(true);
-  const [helpOpen, setHelpOpen] = useState(false);
   const [authErr, setAuthErr] = useState('');
   const [busy, setBusy] = useState(false);
   const [q, setQ] = useState('');
@@ -206,8 +216,8 @@ export default function AdminDock() {
 
   useEffect(() => {
     if (!token) return;
-    // 已有令牌则后台静默校验一次
-    fetch(`https://api.github.com/repos/${REPO}`, { headers: { Authorization: `Bearer ${token}` } }).then((r) => {
+    // 已有密码则后台静默校验一次
+    fetch(`${API}src/data/products.js?ref=${BRANCH}`, { headers: { 'x-admin-key': token }, cache: 'no-store' }).then((r) => {
       if (r.status === 401) {
         localStorage.removeItem(TOKEN_KEY);
         setToken('');
@@ -228,11 +238,16 @@ export default function AdminDock() {
     setAuthErr('');
     setBusy(true);
     try {
-      const r = await fetch(`https://api.github.com/repos/${REPO}/contents/src/data/products.js?ref=${BRANCH}`, {
-        headers: { Authorization: `Bearer ${t}` },
+      const r = await fetch(`${API}src/data/products.js?ref=${BRANCH}`, {
+        headers: { 'x-admin-key': t },
+        cache: 'no-store',
       });
-      if (r.status === 401 || r.status === 403) throw new Error('令牌无效，或没有这个仓库的权限');
-      if (!r.ok) throw new Error('验证失败：' + r.status);
+      if (r.status === 401) throw new Error('密码错误');
+      if (!r.ok) {
+        let m = '';
+        try { m = (await r.json()).error || ''; } catch (e) { m = ''; }
+        throw new Error(m || `验证失败：${r.status}`);
+      }
       if (remember) localStorage.setItem(TOKEN_KEY, t);
       setToken(t);
       setLoginOpen(false);
@@ -240,7 +255,7 @@ export default function AdminDock() {
       setOpen(true);
       say('已登录，可以开始修改');
     } catch (err) {
-      setAuthErr(err.message === 'TOKEN' ? '令牌无效或无权限' : err.message);
+      setAuthErr(err.message === 'TOKEN' ? '密码错误' : err.message);
     } finally {
       setBusy(false);
     }
@@ -267,11 +282,11 @@ export default function AdminDock() {
     try {
       await fn();
     } catch (err) {
-      if (err.message === 'TOKEN') {
+      if (err.message === 'KEY' || err.message === 'TOKEN') {
         localStorage.removeItem(TOKEN_KEY);
         setToken('');
         setLoginOpen(true);
-        setAuthErr('令牌已失效，请重新登录');
+        setAuthErr('登录已失效，请重新输入密码');
       } else {
         say('失败：' + err.message);
       }
@@ -352,11 +367,13 @@ export default function AdminDock() {
           <div className="admin-login" role="dialog" aria-modal="true">
             <button className="admin-x" type="button" onClick={() => setLoginOpen(false)} aria-label="关闭">×</button>
             <h3>管理员登录</h3>
-            <p className="admin-hint">粘贴 GitHub 访问令牌（仓库 <code>{REPO}</code>，权限 Contents: Read and write）。令牌只保存在这台设备上。</p>
+            <p className="admin-hint">输入管理密码后，可以修改产品型号与主图，也可以新增或删除产品。</p>
             <input
               className="admin-input"
               type="password"
-              placeholder="github_pat_..."
+              inputMode="numeric"
+              autoFocus
+              placeholder="请输入管理密码"
               value={tokenInput}
               onChange={(e) => setTokenInput(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') login(); }}
@@ -368,19 +385,7 @@ export default function AdminDock() {
             {authErr && <p className="admin-err">{authErr}</p>}
             <div className="admin-login-row">
               <button className="admin-btn" type="button" disabled={busy} onClick={login}>{busy ? '验证中…' : '登录'}</button>
-              <button className="admin-link" type="button" onClick={() => setHelpOpen((v) => !v)}>
-                {helpOpen ? '收起' : '怎么获取令牌？'}
-              </button>
             </div>
-            {helpOpen && (
-              <ol className="admin-steps">
-                <li>打开 GitHub → 右上角头像 → Settings → Developer settings</li>
-                <li>Personal access tokens → Fine-grained tokens → Generate new token</li>
-                <li>Repository access 选 Only select repositories → 勾选 <code>aosuo-site</code></li>
-                <li>Permissions → Repository permissions → Contents 选 Read and write</li>
-                <li>Generate token 后复制，粘贴到上面登录（令牌只在浏览器本地保存）</li>
-              </ol>
-            )}
           </div>
         </div>
       )}
