@@ -1,38 +1,4 @@
-/* ============ 管理员入口（右下角悬浮） ============ */
-
-.admin-fab {
-  position: fixed;
-  right: 22px;
-  bottom: 22px;
-  z-index: 140;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  height: 42px;
-  padding: 0 18px 0 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(20, 20, 22, 0.1);
-  background: rgba(255, 255, 255, 0.86);
-  backdrop-filter: blur(12px);
-  color: #1b1b1d;
-  font-size: 13.5px;
-  font-family: inherit;
-  letter-spacing: 0.02em;
-  cursor: pointer;
-  box-shadow: 0 8px 24px rgba(20, 20, 22, 0.14);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-}
-
-.admin-fab:hover {
-  transform: translateY(-2px);
-  background: #fff;
-  box-shadow: 0 12px 28px rgba(20, 20, 22, 0.18);
-}
-
-.admin-fab span {
-  font-size: 14px;
-  color: #a8843f;
-}
+/* ============ 管理员入口（页脚文字链接触发，见 Footer.jsx） ============ */
 
 .admin-mask {
   position: fixed;
@@ -400,11 +366,6 @@
 }
 
 @media (max-width: 640px) {
-  .admin-fab {
-    right: 14px;
-    bottom: 14px;
-  }
-
   .admin-panel {
     right: 8px;
     left: 8px;

@@ -53,7 +53,17 @@ export default function Footer() {
           </div>
         </div>
 
-        <p className="footer-legal">{pick(footer.legal, lang)}</p>
+        <div className="footer-bottom">
+          <p className="footer-legal">{pick(footer.legal, lang)}</p>
+          <button
+            type="button"
+            className="footer-admin"
+            title={lang === 'zh' ? '管理员登录' : 'Admin login'}
+            onClick={() => window.dispatchEvent(new CustomEvent('edward:admin'))}
+          >
+            {lang === 'zh' ? '管理' : 'Admin'}
+          </button>
+        </div>
       </div>
     </footer>
   );

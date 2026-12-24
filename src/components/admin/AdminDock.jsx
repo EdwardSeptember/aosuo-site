@@ -226,11 +226,26 @@ export default function AdminDock() {
   }, []);
 
   useEffect(() => {
-    if (!open) return undefined;
-    const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
+    if (!open && !loginOpen) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        setOpen(false);
+        setLoginOpen(false);
+      }
+    };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open]);
+  }, [open, loginOpen]);
+
+  // 入口在页脚（不再悬浮在右下角）：页脚「管理」按钮触发此事件
+  useEffect(() => {
+    const onAdmin = () => {
+      if (token) setOpen((v) => !v);
+      else setLoginOpen((v) => !v);
+    };
+    window.addEventListener('edward:admin', onAdmin);
+    return () => window.removeEventListener('edward:admin', onAdmin);
+  }, [token]);
 
   const login = async () => {
     const t = tokenInput.trim();
@@ -355,13 +370,6 @@ export default function AdminDock() {
 
   return (
     <div className="admin-dock">
-      {!open && !loginOpen && (
-        <button className="admin-fab" type="button" onClick={() => (token ? setOpen(true) : setLoginOpen(true))}>
-          <span aria-hidden="true">{token ? '✎' : '⌃'}</span>
-          {token ? '管理' : '登录'}
-        </button>
-      )}
-
       {loginOpen && (
         <div className="admin-mask" onClick={(e) => { if (e.target === e.currentTarget) setLoginOpen(false); }}>
           <div className="admin-login" role="dialog" aria-modal="true">
