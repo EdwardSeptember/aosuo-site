@@ -4,7 +4,6 @@ export const BRAND = 'AOSUO';
 
 export const nav = [
   { to: '/products', label: { zh: '产品', en: 'Products' } },
-  { to: '/technology', label: { zh: '技术与智造', en: 'Technology' } },
   { to: '/about', label: { zh: '关于', en: 'About' } },
   { to: '/contact', label: { zh: '联系', en: 'Contact' } }
 ];
@@ -101,8 +100,7 @@ export const footer = {
     { to: '/products?cat=liner', label: { zh: '衬垫', en: 'Liners' } }
   ],
   company: [
-    { to: '/technology', label: { zh: '技术与智造', en: 'Technology' } },
-    { to: '/about', label: { zh: '关于 AOSUO', en: 'About AOSUO' } },
+      { to: '/about', label: { zh: '关于 AOSUO', en: 'About AOSUO' } },
     { to: '/contact', label: { zh: '联系与询盘', en: 'Contact & inquiry' } }
   ],
   tradingLabel: { zh: '贸易主体', en: 'Trading entity' },
