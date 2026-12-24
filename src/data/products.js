@@ -5,6 +5,7 @@ import { kneeProducts } from "./knees";
 import { hipProducts } from "./hips";
 import { orthoticsProducts } from "./orthotics";
 import { linerProducts } from "./liner";
+import { buildCatalog } from "./variants";
 
 export const productCategories = [
   { id: "prosthetic-feet", zh: "假足", en: "Prosthetic Feet", count: 30 },
@@ -1714,3 +1715,6 @@ export const allProducts = [
     specs: [],
   },
 ];
+
+// 列表用目录：把只差材质后缀的型号合并成一条（见 ./variants.js）
+export const catalog = buildCatalog(allProducts);

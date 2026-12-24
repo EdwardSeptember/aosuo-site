@@ -520,3 +520,53 @@
   color: var(--text-3);
 }
 .pd-price b { font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* ---------- 材质选择（同型号多材质） ---------- */
+.pd-mats {
+  margin-top: 16px;
+}
+
+.pd-mat-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pd-mat {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(20, 20, 22, 0.16);
+  background: #fff;
+  color: var(--text-2);
+  font-size: 12.5px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 0.25s var(--ease), color 0.25s var(--ease), background 0.25s var(--ease);
+}
+
+.pd-mat b {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--text);
+}
+
+.pd-mat:hover {
+  border-color: var(--text);
+}
+
+.pd-mat.active {
+  border-color: #1b1b1d;
+  background: #1b1b1d;
+  color: rgba(255, 255, 255, 0.82);
+  cursor: default;
+}
+
+.pd-mat.active b {
+  color: #fff;
+}
+

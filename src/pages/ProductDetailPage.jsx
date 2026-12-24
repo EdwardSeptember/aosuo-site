@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useLang, pick } from '../context/LanguageContext';
 import { useQuoteCart } from '../context/QuoteCartContext';
-import { productCategories, allProducts } from '../data/products';
+import { productCategories, allProducts, catalog } from '../data/products';
+import { variantsOf, splitModel, materialLabel } from '../data/variants';
 import ProductCard from '../components/products/ProductCard';
 import { specOptions, specColHint } from '../components/quote/specs';
 import './products.css';
@@ -25,6 +26,7 @@ const UI = {
   unit: { zh: '件', en: 'pcs' },
   whatsapp: { zh: 'WhatsApp 咨询', en: 'WhatsApp us' },
   unitPrice: { zh: '单价', en: 'Unit price' },
+  material: { zh: '材质', en: 'Material' },
   note: {
     zh: '价格与交期随配置和数量变化，工作日 1 天内回复；也支持 OEM / ODM 与中性包装。',
     en: 'Price and lead time depend on configuration and quantity. We reply within one working day; OEM / ODM and neutral packing available.',
@@ -93,8 +95,13 @@ export default function ProductDetailPage() {
   const name = lang === 'zh' ? product.zh : product.en;
   const altName = lang === 'zh' ? product.en : product.zh;
 
+  // 同一基础型号的其它材质（-SS / -Ti / -AL），不属于合并组时只有它自己
+  const variants = variantsOf(product, catalog);
+  const variantIds = new Set(variants.map((v) => v.id));
+  const isGrouped = variants.length > 1;
+
   const related = allProducts
-    .filter((p) => p.cat === product.cat && p.id !== product.id)
+    .filter((p) => p.cat === product.cat && !variantIds.has(p.id))
     .slice(0, 4);
 
   const options = specOptions(product);
@@ -182,6 +189,33 @@ export default function ProductDetailPage() {
                 {pick(UI.cert, lang)}
               </span>
             </div>
+
+            {isGrouped && (
+              <div className="pd-mats" role="group" aria-label={pick(UI.material, lang)}>
+                <span className="pd-field-label">
+                  <span>{pick(UI.material, lang)}</span>
+                  <em>{lang === 'zh' ? `${variants.length} 种` : `${variants.length} options`}</em>
+                </span>
+                <div className="pd-mat-list">
+                  {variants.map((v) => {
+                    const sm = splitModel(v.model);
+                    const suf = sm?.suffix;
+                    const active = v.id === product.id;
+                    return (
+                      <Link
+                        key={v.id}
+                        to={`/products/${v.id}`}
+                        className={`pd-mat${active ? ' active' : ''}`}
+                        aria-current={active ? 'true' : undefined}
+                      >
+                        <b>{sm?.raw || suf}</b>
+                        <span>{materialLabel(suf, lang)}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             <div className="pd-pick">
               {options.length > 0 && (

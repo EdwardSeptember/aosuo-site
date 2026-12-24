@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useLang, pick } from '../context/LanguageContext';
-import { productCategories, allProducts } from '../data/products';
+import { productCategories, allProducts, catalog } from '../data/products';
 import ProductCard from '../components/products/ProductCard';
 import './products.css';
 
@@ -41,18 +41,19 @@ export default function ProductsPage() {
 
   const counts = useMemo(() => {
     const map = {};
-    allProducts.forEach((p) => {
-      map[p.cat] = (map[p.cat] || 0) + 1;
+    catalog.forEach((e) => {
+      map[e.cat] = (map[e.cat] || 0) + 1;
     });
     return map;
   }, []);
 
   const list = useMemo(() => {
     const kw = query.trim().toLowerCase();
-    return allProducts.filter((p) => {
-      if (cat !== 'all' && p.cat !== cat) return false;
+    return catalog.filter((e) => {
+      if (cat !== 'all' && e.cat !== cat) return false;
       if (!kw) return true;
-      return `${p.zh} ${p.en} ${p.model}`.toLowerCase().includes(kw);
+      const hay = [e.default.zh, e.default.en, e.base, ...e.variants.map((v) => `${v.model} ${v.zh} ${v.en}`)].join(' ');
+      return hay.toLowerCase().includes(kw);
     });
   }, [cat, query]);
 
@@ -82,7 +83,7 @@ export default function ProductsPage() {
               onClick={() => pickCat('all')}
             >
               {pick(UI.all, lang)}
-              <span className="products-tab-count">{allProducts.length}</span>
+              <span className="products-tab-count">{catalog.length}</span>
             </button>
             {productCategories.map((c) => (
               <button
@@ -123,8 +124,8 @@ export default function ProductsPage() {
           <p className="products-empty">{pick(UI.empty, lang)}</p>
         ) : (
           <div className="products-grid">
-            {list.map((p) => (
-              <ProductCard key={p.id} product={p} />
+            {list.map((e) => (
+              <ProductCard key={e.key} product={e.default} variants={e.variants} />
             ))}
           </div>
         )}
