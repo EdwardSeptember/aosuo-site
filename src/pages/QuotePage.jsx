@@ -40,7 +40,9 @@ const UI = {
   required: { zh: '必填', en: 'Required' },
   submit: { zh: '提交询价单', en: 'Submit request' },
   submitting: { zh: '提交中…', en: 'Sending…' },
-  print: { zh: '下载 / 打印 PDF', en: 'Download / Print PDF' },
+  print: { zh: '下载 PDF', en: 'Download PDF' },
+  printing: { zh: '生成中…', en: 'Generating…' },
+  printErr: { zh: 'PDF 生成失败，请稍后再试', en: 'Could not create the PDF, please try again' },
   mailFallback: { zh: '用邮件客户端发送', en: 'Send via email app' },
   hint: {
     zh: '提交后生成报价编号，并发送到 AOSUO 销售邮箱；单价由我们填写后回传给你。',
@@ -56,7 +58,7 @@ const UI = {
     en: 'We have received your request and will reply within one to two working days. Keep your quotation number:',
   },
   doneAgain: { zh: '继续浏览产品', en: 'Keep browsing' },
-  donePrint: { zh: '打印留档', en: 'Print a copy' },
+  donePrint: { zh: '下载 PDF 留档', en: 'Download PDF copy' },
   empty: { zh: '询价单还是空的', en: 'Your quote list is empty' },
   emptyHint: { zh: '先去产品页挑选型号，再加入询价单。', en: 'Pick a model on a product page and add it to the list first.' },
   emptyBtn: { zh: '浏览产品', en: 'Browse products' },
@@ -143,6 +145,38 @@ export default function QuotePage() {
   const [err, setErr] = useState('');
   const [done, setDone] = useState(null);
   const mailRef = useRef(null);
+  const [pdfBusy, setPdfBusy] = useState(false);
+
+  // 把右侧 A4 报价单渲染成图片后写入 PDF 并直接下载（不弹打印对话框）
+  const downloadPdf = async () => {
+    const el = document.getElementById('quote-sheet');
+    if (!el || pdfBusy) return;
+    setPdfBusy(true);
+    try {
+      const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import('html2canvas'), import('jspdf')]);
+      const canvas = await html2canvas(el, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false });
+      const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+      const pw = pdf.internal.pageSize.getWidth();
+      const ph = pdf.internal.pageSize.getHeight();
+      const imgH = (canvas.height * pw) / canvas.width;
+      const img = canvas.toDataURL('image/jpeg', 0.92);
+      // 内容超过一页时按 A4 高度分页
+      let y = 0;
+      pdf.addImage(img, 'JPEG', 0, y, pw, imgH);
+      let left = imgH - ph;
+      while (left > 0.5) {
+        y -= ph;
+        pdf.addPage();
+        pdf.addImage(img, 'JPEG', 0, y, pw, imgH);
+        left -= ph;
+      }
+      pdf.save(`${(done && done.no) || rec.no}.pdf`);
+    } catch (e) {
+      setErr(pick(UI.printErr, lang));
+    } finally {
+      setPdfBusy(false);
+    }
+  };
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -250,7 +284,6 @@ export default function QuotePage() {
           <p className="ql-done-no">{done.no}</p>
           <div className="ql-done-actions">
             <Link className="ql-btn primary" to="/products">{pick(UI.doneAgain, lang)}</Link>
-            <button type="button" className="ql-btn line" onClick={() => window.print()}>{pick(UI.donePrint, lang)}</button>
           </div>
         </div>
       </section>
@@ -351,7 +384,7 @@ export default function QuotePage() {
                 <button type="button" className="ql-btn primary" disabled={busy} onClick={submit}>
                   {busy ? pick(UI.submitting, lang) : pick(UI.submit, lang)} <span aria-hidden="true">→</span>
                 </button>
-                <button type="button" className="ql-btn line" onClick={() => window.print()}>{pick(UI.print, lang)}</button>
+                <button type="button" className="ql-btn line" disabled={pdfBusy} onClick={downloadPdf}>{pdfBusy ? pick(UI.printing, lang) : pick(UI.print, lang)}</button>
                 <a ref={mailRef} className="ql-mail-link" href={mailtoHref}>{pick(UI.mailFallback, lang)}</a>
               </div>
               <p className="ql-hint">{pick(UI.hint, lang)}</p>
