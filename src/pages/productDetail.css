@@ -579,3 +579,38 @@
 /* 详情页：产品说明（后台「详情文案」填写后显示） */
 .pd-desc { display: flex; flex-direction: column; gap: 10px; margin-bottom: 8px; }
 .pd-desc p { margin: 0; max-width: 68ch; font-size: 14px; line-height: 1.75; color: var(--text-2); }
+
+/* 详情页：图文详情块（后台「详情页内容」编辑） */
+.pd-detail {
+  max-width: 920px;
+  margin: 72px auto 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.pd-detail .pd-specs-head { margin-top: 28px; }
+.pd-detail-h {
+  margin: 34px 0 12px;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+.pd-detail-text { display: flex; flex-direction: column; gap: 10px; margin: 10px 0; }
+.pd-detail-text p { margin: 0; font-size: 15px; line-height: 1.85; color: var(--text-2); }
+.pd-detail-fig { margin: 22px 0; }
+.pd-detail-fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: none;
+  object-fit: contain;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid var(--line);
+}
+.pd-detail-fig figcaption { margin-top: 8px; font-size: 12.5px; text-align: center; color: var(--text-3); }
+
+@media (max-width: 860px) {
+  .pd-detail { margin-top: 48px; }
+  .pd-detail-text p { font-size: 14px; }
+}

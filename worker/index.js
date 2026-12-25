@@ -285,15 +285,31 @@ export default {
     const key = (request.headers.get('x-admin-key') || '').trim();
     if (!key || !(await safeEqual(key, password))) return json({ error: '密码错误' }, 401);
 
-    // 白名单：只允许访问本仓库的 contents 接口（读取 / 提交单个文件）
-    const m = url.pathname.match(/^\/api\/gh\/repos\/EdwardSeptember\/aosuo-site\/(contents\/.+)$/);
+    // 白名单：只允许访问本仓库的
+    //   contents 接口（读取 / 提交单个文件）
+    //   Git Data 接口（blobs / trees / commits / refs/heads/main）——把多张图片和数据文件合成一次提交
+    const m = url.pathname.match(/^\/api\/gh\/repos\/EdwardSeptember\/aosuo-site\/(.+)$/);
     if (!m) return json({ error: '不支持的接口' }, 404);
+    const sub = m[1];
+    const method = request.method;
+    const ALLOW = [
+      { re: /^contents\/[A-Za-z0-9._\-/]+$/, methods: ['GET', 'PUT'] },
+      { re: /^git\/blobs$/, methods: ['POST'] },
+      { re: /^git\/blobs\/[0-9a-f]{40}$/, methods: ['GET'] },
+      { re: /^git\/trees$/, methods: ['POST'] },
+      { re: /^git\/trees\/[0-9a-f]{40}$/, methods: ['GET'] },
+      { re: /^git\/commits$/, methods: ['POST'] },
+      { re: /^git\/commits\/[0-9a-f]{40}$/, methods: ['GET'] },
+      { re: /^git\/ref\/heads\/main$/, methods: ['GET'] },
+      { re: /^git\/refs\/heads\/main$/, methods: ['GET', 'PATCH'] },
+    ];
+    if (sub.includes('..')) return json({ error: '不支持的接口' }, 404);
+    const rule = ALLOW.find((r) => r.re.test(sub));
+    if (!rule) return json({ error: '不支持的接口' }, 404);
+    if (!rule.methods.includes(method)) return json({ error: 'method not allowed' }, 405);
     if (!env.GITHUB_TOKEN) {
       return json({ error: '服务器还没配置 GITHUB_TOKEN 机密（Cloudflare → 设置 → 变量和机密）' }, 500);
     }
-
-    const method = request.method;
-    if (method !== 'GET' && method !== 'PUT') return json({ error: 'method not allowed' }, 405);
 
     const target = `https://api.github.com/repos/${OWNER}/${REPO}/${m[1]}${url.search}`;
     const headers = {
@@ -301,12 +317,13 @@ export default {
       Accept: 'application/vnd.github+json',
       'User-Agent': 'aosuo-admin',
     };
-    if (method === 'PUT') headers['Content-Type'] = 'application/json';
+    const hasBody = method !== 'GET';
+    if (hasBody) headers['Content-Type'] = 'application/json';
 
     const res = await fetch(target, {
       method,
       headers,
-      body: method === 'PUT' ? await request.text() : undefined,
+      body: hasBody ? await request.text() : undefined,
     });
     return new Response(await res.text(), {
       status: res.status,

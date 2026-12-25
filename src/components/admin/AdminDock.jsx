@@ -1,298 +1,85 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { allProducts, productCategories } from '../../data/products';
 import { useLang, pick } from '../../context/LanguageContext';
+import {
+  REPO, BRANCH, API, CURRENCIES, MAX_UPLOAD_MB,
+  normalizePrice, checkSizes, toWebpInfo, imageWarning,
+  saveModel, savePrice, removeProduct, saveProductAtomic, createProductAtomic,
+} from './repo';
 import './admin.css';
 
-/* ---------- GitHub 仓库配置 ---------- */
-const REPO = 'EdwardSeptember/aosuo-site';
-const BRANCH = 'main';
 const TOKEN_KEY = 'edward_admin_key';
-const DATA_FILES = [
-  'src/data/products.js',
-  'src/data/knees.js',
-  'src/data/hips.js',
-  'src/data/orthotics.js',
-  'src/data/liner.js',
+const PAGE_SIZE = 50;
+
+const FLAGS = [
+  { id: 'noMain', label: '缺主图', test: (p) => !p.image && !(p.images && p.images.length) },
+  { id: 'oneImg', label: '只有 1 张图', test: (p) => imgCount(p) === 1 },
+  { id: 'noPrice', label: '没填价格', test: (p) => !(p.price && Number(p.price.amount) > 0) },
+  { id: 'noDetail', label: '没填详情', test: (p) => !hasDetail(p) },
 ];
 
-/* ---------- 文本编解码 ---------- */
-const enc = (str) => {
-  const bytes = new TextEncoder().encode(str);
-  let bin = '';
-  const CH = 0x8000;
-  for (let i = 0; i < bytes.length; i += CH) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
-  return btoa(bin);
-};
-const dec = (b64) => {
-  const bin = atob((b64 || '').replace(/\n/g, ''));
-  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-  return new TextDecoder().decode(bytes);
-};
-const blobToB64 = async (blob) => {
-  const buf = new Uint8Array(await blob.arrayBuffer());
-  let bin = '';
-  const CH = 0x8000;
-  for (let i = 0; i < buf.length; i += CH) bin += String.fromCharCode.apply(null, buf.subarray(i, i + CH));
-  return btoa(bin);
-};
+function imgCount(p) {
+  const list = p.images && p.images.length ? p.images : p.image ? [p.image] : [];
+  return list.length;
+}
+function hasDetail(p) {
+  const d = p.detail;
+  if (d && ((d.zh && d.zh.length) || (d.en && d.en.length))) return true;
+  return !!(p.desc && (p.desc.zh || p.desc.en));
+}
 
-/* ---------- 管理接口（经同域 Worker 代理，GitHub 令牌只存在服务端） ---------- */
-const API = `/api/gh/repos/${REPO}/contents/`;
+let keySeq = 0;
+const newKey = () => `k${Date.now().toString(36)}${(keySeq += 1)}`;
 
-async function gh(key, path, init = {}) {
-  const res = await fetch(`${API}${path}`, {
-    ...init,
-    cache: 'no-store',
-    headers: {
-      'x-admin-key': key,
-      Accept: 'application/json',
-      'Content-Type': 'application/json',
-      ...(init.headers || {}),
-    },
-  });
-  if (res.status === 401) throw new Error('KEY');
-  if (res.status === 404) return null;
-  if (!res.ok) {
-    let msg = '';
-    try {
-      msg = (await res.json()).error || '';
-    } catch (e) {
-      msg = '';
-    }
-    throw new Error(msg || `请求失败（${res.status}）`);
+// 把产品数据转成编辑表单
+function toForm(p, isNew) {
+  const specs = p.specs || [];
+  const imgs = p.images && p.images.length ? p.images : p.image ? [p.image] : [];
+  const toBlocks = (list) => (list || []).map((b) => ({ ...b, key: newKey() }));
+  let detail = { zh: toBlocks(p.detail && p.detail.zh), en: toBlocks(p.detail && p.detail.en) };
+  // 兼容旧的 desc：没有 detail 时转成一个文字块
+  if (!detail.zh.length && !detail.en.length && p.desc) {
+    detail = {
+      zh: p.desc.zh ? [{ type: 'text', text: p.desc.zh, key: newKey() }] : [],
+      en: p.desc.en ? [{ type: 'text', text: p.desc.en, key: newKey() }] : [],
+    };
   }
-  return res.json();
-}
-async function getFile(token, path) {
-  const j = await gh(token, `${path}?ref=${BRANCH}`);
-  if (!j) return null;
-  return { sha: j.sha, text: dec(j.content) };
-}
-async function putFile(token, path, contentB64, message, sha) {
-  const body = { message, content: contentB64, branch: BRANCH };
-  if (sha) body.sha = sha;
-  return gh(token, path, { method: 'PUT', body: JSON.stringify(body) });
-}
-
-/* ---------- 产品块定位 ---------- */
-function locate(text, id) {
-  const i = text.indexOf(`id: "${id}"`);
-  if (i < 0) return null;
-  // 数据文件是 CRLF 换行，两种都要认
-  const s = Math.max(text.lastIndexOf('\n  {\r\n', i), text.lastIndexOf('\n  {\n', i));
-  const e = text.indexOf('\n  },', i);
-  if (s < 0 || e < 0) return null;
-  return { start: s + 1, end: e + 5 }; // "  }," 结束
-}
-
-async function findFileOf(token, id) {
-  for (const file of DATA_FILES) {
-    const f = await getFile(token, file);
-    if (f && locate(f.text, id)) return { file, ...f };
-  }
-  return null;
+  return {
+    isNew,
+    id: p.id || '',
+    cat: p.cat || 'prosthetic-feet',
+    zh: p.zh || '',
+    en: p.en || '',
+    model: p.model || '',
+    price: p.price && p.price.amount ? String(p.price.amount) : '',
+    currency: (p.price && p.price.currency) || 'USD',
+    specRows: specs.map((s) => ({
+      zk: (s.zh && s.zh[0]) || '',
+      zv: (s.zh && s.zh[1]) || '',
+      ek: (s.en && s.en[0]) || '',
+      ev: (s.en && s.en[1]) || '',
+    })),
+    sizeCols: p.sizes && p.sizes.cols ? p.sizes.cols.join(', ') : '',
+    sizeRows: p.sizes && p.sizes.rows ? p.sizes.rows.map((r) => r.join(', ')).join('\n') : '',
+    sizeNote: (p.sizes && p.sizes.note) || '',
+    gallery: imgs.map((u) => ({ key: newKey(), src: u, url: u })),
+    detail,
+    detailLang: 'zh',
+  };
 }
 
-async function saveModel(token, product, newModel) {
-  const hit = await findFileOf(token, product.id);
-  if (!hit) throw new Error('没找到这款产品的数据');
-  const { text, start, end } = { ...hit, ...locate(hit.text, product.id) };
-  let block = text.slice(start, end);
-  const old = product.model || '';
-  block = block.replace(/model: "(?:[^"\\]|\\.)*"/, `model: ${JSON.stringify(newModel)}`);
-  if (old) block = block.split(`"${old}"]`).join(`"${newModel}"]`);
-  const next = text.slice(0, start) + block + text.slice(end);
-  await putFile(token, hit.file, enc(next), `管理后台：修改型号 ${product.id}（${old} → ${newModel}）`, hit.sha);
+/* ---------- 小组件：带尺寸与质量提示的缩略图 ---------- */
+function SizedImg({ src, w, h, onSize }) {
+  return (
+    <img
+      src={src}
+      alt=""
+      onLoad={(e) => {
+        if (!w && onSize) onSize(e.currentTarget.naturalWidth, e.currentTarget.naturalHeight);
+      }}
+    />
+  );
 }
-
-/* ---------- 整块读写产品（编辑弹窗用） ---------- */
-const FIELD_ORDER = ['id', 'cat', 'zh', 'en', 'model', 'price', 'image', 'images', 'specs', 'sizes', 'desc'];
-
-function parseBlock(blockText) {
-  const src = String(blockText).trim().replace(/,$/, '');
-  try {
-    // eslint-disable-next-line no-new-func
-    return new Function(`return (${src});`)();
-  } catch (err) {
-    return null;
-  }
-}
-
-function serializeBlock(obj) {
-  const keys = FIELD_ORDER.filter((k) => obj[k] !== undefined && obj[k] !== null);
-  const extra = Object.keys(obj).filter((k) => !FIELD_ORDER.includes(k));
-  const lines = ['  {'];
-  for (const k of [...keys, ...extra]) {
-    const v = obj[k];
-    if (k === 'desc') {
-      if (!v || (!v.zh && !v.en)) continue;
-      lines.push(`    desc: ${JSON.stringify({ zh: v.zh || '', en: v.en || '' })},`);
-    } else if (k === 'price') {
-      if (!v || !(Number(v.amount) > 0)) continue;
-      lines.push(`    price: ${JSON.stringify(v)},`);
-    } else if (k === 'sizes') {
-      if (!v || !(v.rows || []).length) continue;
-      lines.push(`    sizes: ${JSON.stringify(v)},`);
-    } else {
-      lines.push(`    ${k}: ${JSON.stringify(v)},`);
-    }
-  }
-  lines.push('  },');
-  return lines.join('\n');
-}
-
-async function saveProduct(token, product, patch) {
-  const hit = await findFileOf(token, product.id);
-  if (!hit) throw new Error('没找到这款产品的数据');
-  const loc = locate(hit.text, product.id);
-  const orig = hit.text.slice(loc.start, loc.end);
-  const obj = parseBlock(orig);
-  if (!obj) throw new Error('产品数据解析失败，未写入');
-  const next = { ...obj, ...patch };
-  // 型号改了：参数表里引用旧型号的值一起改
-  if (patch.model && obj.model && patch.model !== obj.model) {
-    const oldM = obj.model;
-    next.specs = (next.specs || []).map((s) => ({
-      ...s,
-      zh: (s.zh || []).map((v) => (v === oldM ? patch.model : v)),
-      en: (s.en || []).map((v) => (v === oldM ? patch.model : v)),
-    }));
-  }
-  if (next.price && !(Number(next.price.amount) > 0)) delete next.price;
-  if (next.sizes && !(next.sizes.rows || []).length) delete next.sizes;
-  if (next.desc && !next.desc.zh && !next.desc.en) delete next.desc;
-  let out = serializeBlock(next);
-  if (orig.includes('\r\n')) out = out.replace(/\n/g, '\r\n'); // 跟原文件保持同一种换行
-  const text = hit.text.slice(0, loc.start) + out + hit.text.slice(loc.end);
-  await putFile(token, hit.file, enc(text), `管理后台：编辑产品 ${product.id}（${next.zh}）`, hit.sha);
-  return next;
-}
-
-async function removeProduct(token, product) {
-  const hit = await findFileOf(token, product.id);
-  if (!hit) throw new Error('没找到这款产品的数据');
-  const loc = locate(hit.text, product.id);
-  let end = loc.end;
-  if (hit.text[end] === ',') end += 1;
-  if (hit.text[end] === '\n') end += 1;
-  const next = hit.text.slice(0, loc.start) + hit.text.slice(end);
-  await putFile(token, hit.file, enc(next), `管理后台：删除产品 ${product.id}（${product.zh}）`, hit.sha);
-}
-
-async function createProduct(token, data) {
-  const id = `${data.cat}-${Date.now().toString(36)}`;
-  let imageUrl = '';
-  if (data.blob) {
-    const path = `/assets/images/catalog/${id}.webp`;
-    await putFile(token, 'public' + path, await blobToB64(data.blob), `管理后台：新增产品主图 ${id}`);
-    imageUrl = path;
-  }
-  const lines = [
-    '  {',
-    `    id: ${JSON.stringify(id)},`,
-    `    cat: ${JSON.stringify(data.cat)},`,
-    `    zh: ${JSON.stringify(data.zh)},`,
-    `    en: ${JSON.stringify(data.en)},`,
-    `    model: ${JSON.stringify(data.model)},`,
-    `    image: ${JSON.stringify(imageUrl)},`,
-    `    images: ${JSON.stringify(imageUrl ? [imageUrl] : [])},`,
-  ];
-  const price = normalizePrice(data.price, data.currency);
-  if (price) lines.push(`    price: ${JSON.stringify(price)},`);
-  lines.push(`    specs: ${JSON.stringify([{ en: ['Item NO.', data.model], zh: ['型号', data.model] }])},`);
-  if (data.sizes) lines.push(`    sizes: ${JSON.stringify(data.sizes)},`);
-  lines.push('  },', '');
-  const f = await getFile(token, 'src/data/products.js');
-  const nl = f.text.includes('\r\n') ? '\r\n' : '\n';
-  const block = lines.join(nl);
-  const idx = f.text.lastIndexOf('];');
-  const next = f.text.slice(0, idx) + block + f.text.slice(idx);
-  await putFile(token, 'src/data/products.js', enc(next), `管理后台：新增产品 ${data.zh} ${data.model}`, f.sha);
-  return { id, image: imageUrl };
-}
-
-/* ---------- 价格 ---------- */
-
-const CURRENCIES = ['USD', 'CNY', 'EUR', 'GBP', 'AUD', 'CAD'];
-
-// 统一成 { amount, currency }；amount 为空/0/非数字时返回 null（表示不展示单价）
-function normalizePrice(amount, currency) {
-  const n = Number(String(amount ?? '').trim());
-  if (!Number.isFinite(n) || n <= 0) return null;
-  return { amount: Math.round(n * 100) / 100, currency: CURRENCIES.includes(currency) ? currency : 'USD' };
-}
-
-// 修改已有产品的单价：有 price 行就替换，没有就插在 model 行后面
-async function savePrice(token, product, amount, currency) {
-  const hit = await findFileOf(token, product.id);
-  if (!hit) throw new Error('没找到这款产品的数据');
-  const loc = locate(hit.text, product.id);
-  let block = hit.text.slice(loc.start, loc.end);
-  const price = normalizePrice(amount, currency);
-  const nl = block.includes('\r\n') ? '\r\n' : '\n';
-  const existing = block.match(/^([ \t]*)price:[^\r\n]*/m);
-  if (!price) {
-    if (!existing) return;
-    block = block.replace(/\r?\n[ \t]*price:[^\r\n]*/, '');
-  } else {
-    const line = `price: ${JSON.stringify(price)},`;
-    if (existing) {
-      block = block.replace(/^([ \t]*)price:[^\r\n]*/m, `$1${line}`);
-    } else {
-      const m = block.match(/^([ \t]*)model:[^\r\n]*/m);
-      if (!m) throw new Error('产品数据里没有 model 字段，无法写入价格');
-      block = block.replace(m[0], `${m[0]}${nl}${m[1]}${line}`);
-    }
-  }
-  const next = hit.text.slice(0, loc.start) + block + hit.text.slice(loc.end);
-  await putFile(token, hit.file, enc(next), `管理后台：${price ? '设置' : '清除'}单价 ${product.id}${price ? `（${price.currency} ${price.amount}）` : ''}`, hit.sha);
-}
-
-/* ---------- 尺码 / 规格表（与产品数据里 sizes 字段同结构） ---------- */
-
-function parseSizeTable(colsText, rowsText) {
-  const cols = String(colsText || '').split(/[,，\t]/).map((s) => s.trim()).filter(Boolean);
-  const rows = String(rowsText || '')
-    .split(/\r?\n/)
-    .map((l) => l.split(/\t|,|，/).map((c) => c.trim()))
-    .filter((r) => r.some((c) => c !== ''));
-  return { cols, rows };
-}
-
-// 校验尺码表，返回 { ok, sizes, msg }
-function checkSizes(colsText, rowsText) {
-  const { cols, rows } = parseSizeTable(colsText, rowsText);
-  if (!rows.length) return { ok: true, sizes: null };
-  if (!cols.length) return { ok: false, msg: '请填写列名（默认「规格」）' };
-  for (let i = 0; i < rows.length; i += 1) {
-    if (rows[i].length !== cols.length) {
-      return { ok: false, msg: `第 ${i + 1} 行有 ${rows[i].length} 列，应与列名数量 ${cols.length} 一致` };
-    }
-    if (rows[i].some((c) => c === '')) return { ok: false, msg: `第 ${i + 1} 行有空格子` };
-  }
-  return { ok: true, sizes: { cols, rows } };
-}
-
-/* ---------- 图片压缩 ---------- */
-async function toWebp(file, max = 900, q = 0.86) {
-  const bmp = await createImageBitmap(file);
-  const s = Math.min(1, max / Math.max(bmp.width, bmp.height));
-  const w = Math.round(bmp.width * s);
-  const h = Math.round(bmp.height * s);
-  const c = document.createElement('canvas');
-  c.width = w;
-  c.height = h;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, w, h);
-  ctx.drawImage(bmp, 0, 0, w, h);
-  return new Promise((res) => c.toBlob(res, 'image/webp', q));
-}
-
-const emptyForm = {
-  cat: 'prosthetic-feet', zh: '', en: '', model: '', file: null, blob: null, preview: '',
-  price: '', currency: 'USD', sizeCols: '规格', sizeRows: '',
-};
 
 export default function AdminDock() {
   const { lang } = useLang();
@@ -303,28 +90,31 @@ export default function AdminDock() {
   const [remember, setRemember] = useState(true);
   const [authErr, setAuthErr] = useState('');
   const [busy, setBusy] = useState(false);
+  const [progress, setProgress] = useState('');
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('all');
+  const [flags, setFlags] = useState(() => new Set());
+  const [page, setPage] = useState(1);
   const [toast, setToast] = useState('');
   const [overrides, setOverrides] = useState({});
   const [removed, setRemoved] = useState(() => new Set());
   const [added, setAdded] = useState([]);
-  const [form, setForm] = useState(emptyForm);
-  const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState(null);
-  const editFileRef = useRef(null);
-  const formFileRef = useRef(null);
+  const [dragIdx, setDragIdx] = useState(-1);
+  const [dropOver, setDropOver] = useState(false);
+  const galleryFileRef = useRef(null);
+  const blockFileRef = useRef(null);
+  const blockTarget = useRef(null);
   const toastTimer = useRef(0);
 
   const say = (msg) => {
     setToast(msg);
     clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToast(''), 3200);
+    toastTimer.current = setTimeout(() => setToast(''), 6000);
   };
 
   useEffect(() => {
     if (!token) return;
-    // 已有密码则后台静默校验一次
     fetch(`${API}src/data/products.js?ref=${BRANCH}`, { headers: { 'x-admin-key': token }, cache: 'no-store' }).then((r) => {
       if (r.status === 401) {
         localStorage.removeItem(TOKEN_KEY);
@@ -334,18 +124,17 @@ export default function AdminDock() {
   }, []);
 
   useEffect(() => {
-    if (!open && !loginOpen) return undefined;
+    if (!open && !loginOpen && !editing) return undefined;
     const onKey = (e) => {
-      if (e.key === 'Escape') {
-        setOpen(false);
-        setLoginOpen(false);
-      }
+      if (e.key !== 'Escape') return;
+      if (editing) { if (!busy) setEditing(null); return; }
+      setOpen(false);
+      setLoginOpen(false);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, loginOpen]);
+  }, [open, loginOpen, editing, busy]);
 
-  // 入口在页脚（不再悬浮在右下角）：页脚「管理」按钮触发此事件
   useEffect(() => {
     const onAdmin = () => {
       if (token) setOpen((v) => !v);
@@ -361,10 +150,7 @@ export default function AdminDock() {
     setAuthErr('');
     setBusy(true);
     try {
-      const r = await fetch(`${API}src/data/products.js?ref=${BRANCH}`, {
-        headers: { 'x-admin-key': t },
-        cache: 'no-store',
-      });
+      const r = await fetch(`${API}src/data/products.js?ref=${BRANCH}`, { headers: { 'x-admin-key': t }, cache: 'no-store' });
       if (r.status === 401) throw new Error('密码错误');
       if (!r.ok) {
         let m = '';
@@ -378,7 +164,7 @@ export default function AdminDock() {
       setOpen(true);
       say('已登录，可以开始修改');
     } catch (err) {
-      setAuthErr(err.message === 'TOKEN' ? '密码错误' : err.message);
+      setAuthErr(err.message);
     } finally {
       setBusy(false);
     }
@@ -391,23 +177,49 @@ export default function AdminDock() {
     say('已退出登录');
   };
 
-  const list = useMemo(() => {
-    const kw = q.trim().toLowerCase();
-    const base = [...added, ...allProducts]
+  /* ---------- 列表：合并本地改动 → 筛选 → 分页 ---------- */
+  const merged = useMemo(
+    () => [...added, ...allProducts]
       .filter((p) => !removed.has(p.id))
+      .map((p) => (overrides[p.id] ? { ...p, ...overrides[p.id] } : p)),
+    [added, removed, overrides],
+  );
+
+  const filtered = useMemo(() => {
+    const kw = q.trim().toLowerCase();
+    const active = FLAGS.filter((f) => flags.has(f.id));
+    return merged
       .filter((p) => cat === 'all' || p.cat === cat)
-      .filter((p) => !kw || `${p.zh} ${p.en} ${p.model} ${p.id}`.toLowerCase().includes(kw));
-    return base.slice(0, 120);
-  }, [q, cat, removed, added]);
+      .filter((p) => !kw || `${p.zh} ${p.en} ${p.model} ${p.id}`.toLowerCase().includes(kw))
+      .filter((p) => active.every((f) => f.test(p)));
+  }, [merged, q, cat, flags]);
+
+  const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const curPage = Math.min(page, pages);
+  const list = filtered.slice((curPage - 1) * PAGE_SIZE, curPage * PAGE_SIZE);
+  useEffect(() => { setPage(1); }, [q, cat, flags]);
+
+  const flagCount = useMemo(() => {
+    const m = {};
+    FLAGS.forEach((f) => { m[f.id] = merged.filter((p) => (cat === 'all' || p.cat === cat) && f.test(p)).length; });
+    return m;
+  }, [merged, cat]);
+
+  const toggleFlag = (id) => setFlags((s) => {
+    const n = new Set(s);
+    if (n.has(id)) n.delete(id); else n.add(id);
+    return n;
+  });
 
   const guard = async (fn) => {
     setBusy(true);
     try {
       await fn();
     } catch (err) {
-      if (err.message === 'KEY' || err.message === 'TOKEN') {
+      if (err.message === 'KEY') {
         localStorage.removeItem(TOKEN_KEY);
         setToken('');
+        setEditing(null);
         setLoginOpen(true);
         setAuthErr('登录已失效，请重新输入密码');
       } else {
@@ -415,6 +227,7 @@ export default function AdminDock() {
       }
     } finally {
       setBusy(false);
+      setProgress('');
     }
   };
 
@@ -428,6 +241,18 @@ export default function AdminDock() {
     });
   };
 
+  const commitPrice = (p, value, currency) => {
+    const next = normalizePrice(value, currency);
+    const cur = p.price && p.price.amount ? p.price : null;
+    const same = cur ? (next && cur.amount === next.amount && cur.currency === next.currency) : !next;
+    if (same) return;
+    guard(async () => {
+      await savePrice(token, p, value, currency);
+      setOverrides((o) => ({ ...o, [p.id]: { ...o[p.id], price: next } }));
+      say(next ? '单价已保存，约 1–2 分钟后上线' : '已清除单价，约 1–2 分钟后上线');
+    });
+  };
+
   const del = (p) => {
     if (!window.confirm(`确定删除「${p.zh} ${p.model}」吗？此操作会从仓库里移除这款产品。`)) return;
     guard(async () => {
@@ -437,142 +262,167 @@ export default function AdminDock() {
     });
   };
 
-  const submitNew = () => {
-    if (!form.zh.trim() || !form.en.trim() || !form.model.trim()) {
-      say('请填写中文名、英文名和型号');
-      return;
-    }
-    const sz = checkSizes(form.sizeCols, form.sizeRows);
-    if (!sz.ok) {
-      say(sz.msg);
-      return;
-    }
-    const price = normalizePrice(form.price, form.currency);
-    guard(async () => {
-      const res = await createProduct(token, {
-        cat: form.cat,
-        zh: form.zh.trim(),
-        en: form.en.trim(),
-        model: form.model.trim(),
-        blob: form.blob,
-        price: form.price,
-        currency: form.currency,
-        sizes: sz.sizes,
-      });
-      setAdded((a) => [{
-        id: res.id,
-        cat: form.cat,
-        zh: form.zh.trim(),
-        en: form.en.trim(),
-        model: form.model.trim(),
-        image: res.image,
-        images: res.image ? [res.image] : [],
-        price: price || undefined,
-        specs: [],
-        sizes: sz.sizes || undefined,
-      }, ...a]);
-      setForm(emptyForm);
-      setAdding(false);
-      say('已新增，约 1–2 分钟后上线');
-    });
-  };
-
-  const commitPrice = (p, value, currency) => {
-    const next = normalizePrice(value, currency) || '';
-    const cur = p.price && p.price.amount ? p.price : null;
-    const same = cur ? (String(cur.amount) === String(next) && cur.currency === currency) : next === '';
-    if (same) return;
-    guard(async () => {
-      await savePrice(token, p, value, currency);
-      setOverrides((o) => ({ ...o, [p.id]: { ...o[p.id], price: normalizePrice(value, currency) } }));
-      say(next === '' ? '已清除单价，约 1–2 分钟后上线' : '单价已保存，约 1–2 分钟后上线');
-    });
-  };
-
   /* ---------- 编辑弹窗 ---------- */
-  const openEdit = (p) => {
-    const ov = overrides[p.id] || {};
-    const cur = { ...p, ...ov };
-    const specs = cur.specs || [];
-    setEditing({
-      id: p.id,
-      cat: p.cat,
-      zh: cur.zh || '',
-      en: cur.en || '',
-      model: cur.model || '',
-      price: cur.price && cur.price.amount ? String(cur.price.amount) : '',
-      currency: (cur.price && cur.price.currency) || 'USD',
-      specRows: specs.map((s) => ({
-        zk: (s.zh && s.zh[0]) || '',
-        zv: (s.zh && s.zh[1]) || '',
-        ek: (s.en && s.en[0]) || '',
-        ev: (s.en && s.en[1]) || '',
-      })),
-      sizeCols: cur.sizes && cur.sizes.cols ? cur.sizes.cols.join(', ') : '',
-      sizeRows: cur.sizes && cur.sizes.rows ? cur.sizes.rows.map((r) => r.join(', ')).join('\n') : '',
-      sizeNote: (cur.sizes && cur.sizes.note) || '',
-      descZh: (cur.desc && cur.desc.zh) || '',
-      descEn: (cur.desc && cur.desc.en) || '',
-      images: cur.images && cur.images.length ? [...cur.images] : (cur.image ? [cur.image] : []),
-      newImages: [],
-    });
+  const openEdit = (p) => setEditing(toForm(p, false));
+  const openNew = () => setEditing(toForm({ cat: cat !== 'all' ? cat : 'prosthetic-feet' }, true));
+  const patchEdit = (patch) => setEditing((e) => (e ? { ...e, ...(typeof patch === 'function' ? patch(e) : patch) } : e));
+
+  // 压缩一批文件，返回 [{ key, src, blob, w, h }]；超限 / 非图片的跳过并提示
+  const compress = async (files) => {
+    const out = [];
+    const errs = [];
+    for (let i = 0; i < files.length; i += 1) {
+      setProgress(`压缩图片 ${i + 1} / ${files.length}…`);
+      try {
+        const r = await toWebpInfo(files[i]);
+        out.push({ key: newKey(), src: URL.createObjectURL(r.blob), blob: r.blob, w: r.w, h: r.h });
+      } catch (e) {
+        errs.push(e.message);
+      }
+    }
+    setProgress('');
+    if (errs.length) say(errs.join('；'));
+    return out;
   };
 
-  const patchEdit = (patch) => setEditing((e) => (e ? { ...e, ...patch } : e));
+  const addGalleryFiles = async (fileList) => {
+    const files = [...(fileList || [])].filter((f) => f.type.startsWith('image/') || /\.(jpe?g|png|webp|gif|bmp|avif|heic)$/i.test(f.name));
+    if (!files.length) return;
+    const items = await compress(files);
+    patchEdit((e) => ({ gallery: [...e.gallery, ...items] }));
+  };
+
+  const setGallerySize = (key, w, h) => patchEdit((e) => ({ gallery: e.gallery.map((g) => (g.key === key ? { ...g, w, h } : g)) }));
+
+  const moveGallery = (from, to) => patchEdit((e) => {
+    if (to < 0 || to >= e.gallery.length || from === to) return {};
+    const arr = [...e.gallery];
+    const [x] = arr.splice(from, 1);
+    arr.splice(to, 0, x);
+    return { gallery: arr };
+  });
+
+  /* 详情块 */
+  const blocksOf = (e, l) => e.detail[l] || [];
+  const setBlocks = (l, fn) => patchEdit((e) => ({ detail: { ...e.detail, [l]: fn(blocksOf(e, l)) } }));
+  const addBlock = (type) => {
+    if (!editing) return;
+    const l = editing.detailLang;
+    if (type === 'image') {
+      blockTarget.current = { lang: l, key: null };
+      blockFileRef.current?.click();
+      return;
+    }
+    setBlocks(l, (b) => [...b, { type, text: '', key: newKey() }]);
+  };
+  const onBlockFiles = async (fileList) => {
+    const files = [...(fileList || [])];
+    const target = blockTarget.current;
+    if (!files.length || !target) return;
+    const items = await compress(files);
+    if (!items.length) return;
+    setBlocks(target.lang, (b) => {
+      if (target.key) {
+        return b.map((x) => (x.key === target.key ? { ...x, src: items[0].src, blob: items[0].blob, w: items[0].w, h: items[0].h, upload: true } : x));
+      }
+      return [...b, ...items.map((it) => ({ type: 'image', src: it.src, blob: it.blob, w: it.w, h: it.h, caption: '', key: it.key, upload: true }))];
+    });
+  };
+  const copyStructure = () => {
+    if (!editing) return;
+    const zh = blocksOf(editing, 'zh');
+    if (!zh.length) { say('中文详情还没有内容'); return; }
+    if (blocksOf(editing, 'en').length && !window.confirm('英文详情已有内容，确定用中文的结构覆盖吗？')) return;
+    patchEdit((e) => ({
+      detailLang: 'en',
+      detail: {
+        ...e.detail,
+        en: e.detail.zh.map((b) => (b.type === 'image'
+          ? { ...b, caption: '', key: newKey() }
+          : { type: b.type, text: '', key: newKey() })),
+      },
+    }));
+  };
 
   const saveEdit = () => {
     const e = editing;
     if (!e) return;
     if (!e.zh.trim() || !e.en.trim()) { say('请填写中文名和英文名'); return; }
+    if (e.isNew && !e.model.trim()) { say('请填写型号'); return; }
     const sz = checkSizes(e.sizeCols, e.sizeRows);
     if (!sz.ok) { say(sz.msg); return; }
-    guard(async () => {
-      const urls = [...e.images];
-      for (let i = 0; i < e.newImages.length; i += 1) {
-        const path = `/assets/images/catalog/${e.id}-${Date.now().toString(36)}-${i}.webp`;
-        await putFile(token, 'public' + path, await blobToB64(e.newImages[i].blob), `管理后台：新增产品图 ${e.id}`);
-        urls.push(path);
-      }
-      const specs = e.specRows
-        .filter((r) => r.zk.trim() || r.zv.trim() || r.ek.trim() || r.ev.trim())
-        .map((r) => ({
-          en: [r.ek.trim() || r.zk.trim(), r.ev.trim() || r.zv.trim()],
-          zh: [r.zk.trim() || r.ek.trim(), r.zv.trim() || r.ev.trim()],
-        }));
-      const sizes = sz.sizes ? { ...sz.sizes, ...(e.sizeNote.trim() ? { note: e.sizeNote.trim() } : {}) } : undefined;
-      const price = normalizePrice(e.price, e.currency) || undefined;
-      const desc = { zh: e.descZh.trim(), en: e.descEn.trim() };
-      const patch = {
+
+    // 需要上传的图片：图库新图 + 详情里的新图（同一个 blob 只传一次）
+    const uploads = [];
+    const seen = new Map();
+    const want = (it) => {
+      if (!it.blob) return;
+      if (seen.has(it.blob)) return;
+      seen.set(it.blob, it.key);
+      uploads.push({ key: it.key, blob: it.blob });
+    };
+    e.gallery.forEach(want);
+    ['zh', 'en'].forEach((l) => blocksOf(e, l).forEach((b) => b.type === 'image' && want(b)));
+    const keyOfBlob = (blob) => seen.get(blob);
+
+    const specRows = e.specRows.filter((r) => r.zk.trim() || r.zv.trim() || r.ek.trim() || r.ev.trim());
+    let specs = specRows.map((r) => ({
+      en: [r.ek.trim() || r.zk.trim(), r.ev.trim() || r.zv.trim()],
+      zh: [r.zk.trim() || r.ek.trim(), r.zv.trim() || r.ev.trim()],
+    }));
+    if (e.isNew && !specs.length) specs = [{ en: ['Item NO.', e.model.trim()], zh: ['型号', e.model.trim()] }];
+    const sizes = sz.sizes ? { ...sz.sizes, ...(e.sizeNote.trim() ? { note: e.sizeNote.trim() } : {}) } : undefined;
+    const price = normalizePrice(e.price, e.currency) || undefined;
+
+    const buildPatch = (pathOf) => {
+      const srcOf = (it) => (it.blob ? pathOf(keyOfBlob(it.blob)) : it.url || it.src);
+      const images = e.gallery.map(srcOf).filter(Boolean);
+      const blocks = (l) => blocksOf(e, l).map((b) => (b.type === 'image'
+        ? { type: 'image', src: srcOf(b), caption: b.caption || '' }
+        : { type: b.type, text: b.text || '' }));
+      return {
         zh: e.zh.trim(),
         en: e.en.trim(),
         model: e.model.trim(),
         price,
+        image: images[0] || '',
+        images,
         specs,
         sizes,
-        desc: desc.zh || desc.en ? desc : undefined,
-        images: urls,
-        image: urls[0] || '',
+        desc: undefined, // 旧的 desc 已并入 detail
+        detail: { zh: blocks('zh'), en: blocks('en') },
       };
-      await saveProduct(token, { id: e.id }, patch);
-      setOverrides((o) => ({
-        ...o,
-        [e.id]: {
-          ...o[e.id],
-          zh: patch.zh,
-          en: patch.en,
-          model: patch.model,
-          price: price || null,
-          images: urls,
-          image: urls[0] || '',
-          specs,
-          sizes: sizes || null,
-          desc: patch.desc || null,
-        },
-      }));
+    };
+
+    guard(async () => {
+      if (e.isNew) {
+        const res = await createProductAtomic(token, e.cat, buildPatch, uploads, setProgress);
+        setAdded((a) => [res.product, ...a]);
+        say('已新增，约 1–2 分钟后上线');
+      } else {
+        const res = await saveProductAtomic(token, { id: e.id, cat: e.cat }, buildPatch, uploads, setProgress);
+        const p = res.product;
+        setOverrides((o) => ({
+          ...o,
+          [e.id]: {
+            zh: p.zh, en: p.en, model: p.model, price: p.price || null, image: p.image, images: p.images,
+            specs: p.specs, sizes: p.sizes || null, desc: null, detail: p.detail || null,
+          },
+        }));
+        say('已保存，约 1–2 分钟后上线');
+      }
       setEditing(null);
-      say('已保存，约 1–2 分钟后上线');
     });
   };
+
+  const catName = (id) => pick(productCategories.find((c) => c.id === id) || { zh: id, en: id }, lang);
+  const pager = (
+    <div className="admin-pager">
+      <button type="button" className="admin-btn admin-btn-sm admin-btn-ghost" disabled={curPage <= 1} onClick={() => setPage(curPage - 1)}>上一页</button>
+      <span>第 {curPage} / {pages} 页</span>
+      <button type="button" className="admin-btn admin-btn-sm admin-btn-ghost" disabled={curPage >= pages} onClick={() => setPage(curPage + 1)}>下一页</button>
+    </div>
+  );
 
   return (
     <div className="admin-dock">
@@ -581,7 +431,7 @@ export default function AdminDock() {
           <div className="admin-login" role="dialog" aria-modal="true">
             <button className="admin-x" type="button" onClick={() => setLoginOpen(false)} aria-label="关闭">×</button>
             <h3>管理员登录</h3>
-            <p className="admin-hint">输入管理密码后，可以修改产品型号与主图，也可以新增或删除产品。</p>
+            <p className="admin-hint">输入管理密码后，可以编辑产品资料、上传照片、编辑详情页，也可以新增或删除产品。</p>
             <input
               className="admin-input"
               type="password"
@@ -618,113 +468,48 @@ export default function AdminDock() {
           </div>
 
           <div className="admin-tools">
-            <input
-              className="admin-input"
-              placeholder="搜索产品名 / 型号"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-            />
+            <input className="admin-input" placeholder="搜索中英文名 / 型号 / id" value={q} onChange={(e) => setQ(e.target.value)} />
             <select className="admin-input" value={cat} onChange={(e) => setCat(e.target.value)}>
               <option value="all">全部系列</option>
-              {productCategories.map((c) => (
-                <option key={c.id} value={c.id}>{pick(c, lang)}</option>
-              ))}
+              {productCategories.map((c) => <option key={c.id} value={c.id}>{pick(c, lang)}</option>)}
             </select>
-            <button className="admin-btn admin-btn-sm" type="button" onClick={() => setAdding((v) => !v)}>
-              {adding ? '收起' : '＋ 新增产品'}
-            </button>
+            <button className="admin-btn admin-btn-sm" type="button" onClick={openNew}>＋ 新增产品</button>
           </div>
-
-          {adding && (
-            <div className="admin-new">
-              <div className="admin-new-grid">
-                <label>
-                  <span>系列</span>
-                  <select className="admin-input" value={form.cat} onChange={(e) => setForm({ ...form, cat: e.target.value })}>
-                    {productCategories.map((c) => (
-                      <option key={c.id} value={c.id}>{pick(c, lang)}</option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  <span>型号</span>
-                  <input className="admin-input" value={form.model} onChange={(e) => setForm({ ...form, model: e.target.value })} />
-                </label>
-                <label>
-                  <span>中文名</span>
-                  <input className="admin-input" value={form.zh} onChange={(e) => setForm({ ...form, zh: e.target.value })} />
-                </label>
-                <label>
-                  <span>英文名</span>
-                  <input className="admin-input" value={form.en} onChange={(e) => setForm({ ...form, en: e.target.value })} />
-                </label>
-              </div>
-              <div className="admin-new-img">
-                {form.preview ? <img src={form.preview} alt="" /> : <span>无图</span>}
-                <button className="admin-btn admin-btn-sm" type="button" onClick={() => formFileRef.current?.click()}>选择主图</button>
-                <input
-                  ref={formFileRef}
-                  type="file"
-                  accept="image/*"
-                  hidden
-                  onChange={async (e) => {
-                    const file = e.target.files?.[0];
-                    if (!file) return;
-                    const blob = await toWebp(file);
-                    setForm((f) => ({ ...f, blob, preview: URL.createObjectURL(blob) }));
-                    e.target.value = '';
-                  }}
-                />
-              </div>
-
-              <div className="admin-new-grid">
-                <label>
-                  <span>单价（可不填，填了会显示在报价单和产品页）</span>
-                  <span className="admin-price-row">
-                    <input className="admin-input" inputMode="decimal" placeholder="例如 120" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value.replace(/[^\d.]/g, '') })} />
-                    <select className="admin-input" value={form.currency} onChange={(e) => setForm({ ...form, currency: e.target.value })}>
-                      {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
-                    </select>
-                  </span>
-                </label>
-                <label>
-                  <span>尺码表列名（逗号分隔，可留空用默认「规格」）</span>
-                  <input className="admin-input" placeholder="规格，或 测量围度 (cm),货号" value={form.sizeCols} onChange={(e) => setForm({ ...form, sizeCols: e.target.value })} />
-                </label>
-              </div>
-              <label className="admin-sizes">
-                <span>尺码表（每行一条，列之间用 Tab 或逗号分隔；直接从 Excel 粘贴即可；留空 = 没有尺码）</span>
-                <textarea
-                  className="admin-input admin-sizes-area"
-                  rows={4}
-                  placeholder={'20-21 cm,USLSL20\n22-23 cm,USLSL22'}
-                  value={form.sizeRows}
-                  onChange={(e) => setForm({ ...form, sizeRows: e.target.value })}
-                />
-              </label>
-
-              <button className="admin-btn" type="button" disabled={busy} onClick={submitNew}>保存并发布</button>
-            </div>
-          )}
+          <div className="admin-flags">
+            {FLAGS.map((f) => (
+              <button key={f.id} type="button" className={`admin-flag${flags.has(f.id) ? ' on' : ''}`} onClick={() => toggleFlag(f.id)}>
+                {f.label}<em>{flagCount[f.id]}</em>
+              </button>
+            ))}
+          </div>
+          <div className="admin-count">
+            <span>共 <b>{merged.length}</b> 款 / 当前筛选 <b>{filtered.length}</b> 款</span>
+            {pages > 1 && pager}
+          </div>
 
           <div className="admin-list">
             {list.map((p) => {
-              const ov = overrides[p.id] || {};
-              const img = ov.image || p.image;
-              const model = ov.model ?? p.model;
-              const price = ov.price !== undefined ? ov.price : p.price;
+              const n = imgCount(p);
+              const price = p.price;
               return (
                 <div className="admin-item" key={p.id}>
-                  <div className="admin-thumb">{img ? <img src={img} alt="" /> : <span>AOSUO</span>}</div>
+                  <div className="admin-thumb">
+                    {p.image ? <img src={p.image} alt="" loading="lazy" /> : <span>无图</span>}
+                    <i className={n ? '' : 'zero'}>{n}图</i>
+                  </div>
                   <div className="admin-item-main">
-                    <div className="admin-item-name">{ov.zh || p.zh}</div>
-                    <div className="admin-item-sub">{pick(productCategories.find((c) => c.id === p.cat) || { zh: p.cat, en: p.cat }, lang)}</div>
+                    <div className="admin-item-name">{p.zh}</div>
+                    <div className="admin-item-sub">
+                      {catName(p.cat)}
+                      <span className={`admin-tag${hasDetail(p) ? ' ok' : ''}`}>{hasDetail(p) ? '有详情' : '无详情'}</span>
+                    </div>
                     <div className="admin-item-row">
                       <input
                         className="admin-input admin-model"
-                        defaultValue={model}
-                        key={`${p.id}-${model}`}
-                        onBlur={(e) => commitModel({ ...p, model }, e.target.value)}
+                        defaultValue={p.model}
+                        key={`${p.id}-${p.model}`}
+                        placeholder="型号"
+                        onBlur={(e) => commitModel(p, e.target.value)}
                         onKeyDown={(e) => { if (e.key === 'Enter') e.target.blur(); }}
                       />
                       <span className="admin-price-row">
@@ -740,39 +525,50 @@ export default function AdminDock() {
                         <select
                           className="admin-input admin-cur"
                           value={(price && price.currency) || 'USD'}
-                          onChange={(e) => {
-                            const amount = price && price.amount ? String(price.amount) : '';
-                            commitPrice(p, amount, e.target.value);
-                          }}
+                          onChange={(e) => commitPrice(p, price && price.amount ? String(price.amount) : '', e.target.value)}
                         >
                           {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
                         </select>
                       </span>
-                      <button className="admin-btn admin-btn-sm" type="button" onClick={() => openEdit({ ...p, model, zh: ov.zh || p.zh, en: ov.en || p.en })}>编辑</button>
-                      <button className="admin-btn admin-btn-sm admin-danger" type="button" onClick={() => del({ ...p, model })}>删除</button>
+                      <button className="admin-btn admin-btn-sm" type="button" onClick={() => openEdit(p)}>编辑</button>
+                      <button className="admin-btn admin-btn-sm admin-danger" type="button" onClick={() => del(p)}>删除</button>
                     </div>
                   </div>
                 </div>
               );
             })}
             {!list.length && <p className="admin-empty">没有匹配的产品</p>}
+            {pages > 1 && <div className="admin-pager-bottom">{pager}</div>}
           </div>
         </aside>
       )}
 
       {editing && (
-        <div className="admin-edit-mask" onClick={(ev) => { if (ev.target === ev.currentTarget) setEditing(null); }}>
-          <div className="admin-edit" role="dialog" aria-modal="true" aria-label="编辑产品">
+        <div className="admin-edit-mask" onClick={(ev) => { if (ev.target === ev.currentTarget && !busy) setEditing(null); }}>
+          <div className="admin-edit" role="dialog" aria-modal="true" aria-label={editing.isNew ? '新增产品' : '编辑产品'}>
             <div className="admin-edit-head">
               <div>
-                <strong>编辑产品</strong>
-                <span>{editing.id} · {pick(productCategories.find((c) => c.id === editing.cat) || { zh: editing.cat, en: editing.cat }, lang)}</span>
+                <strong>{editing.isNew ? '新增产品' : '编辑产品'}</strong>
+                <span>{editing.isNew ? '保存后写入所选系列的数据文件' : `${editing.id} · ${catName(editing.cat)}`}</span>
               </div>
-              <button type="button" className="admin-x" onClick={() => setEditing(null)} aria-label="关闭">×</button>
+              <button type="button" className="admin-x" disabled={busy} onClick={() => setEditing(null)} aria-label="关闭">×</button>
             </div>
 
             <div className="admin-edit-body">
+              <h4 className="admin-edit-h">基本信息</h4>
               <div className="admin-new-grid">
+                {editing.isNew && (
+                  <label>
+                    <span>系列</span>
+                    <select className="admin-input" value={editing.cat} onChange={(e) => patchEdit({ cat: e.target.value })}>
+                      {productCategories.map((c) => <option key={c.id} value={c.id}>{pick(c, lang)}</option>)}
+                    </select>
+                  </label>
+                )}
+                <label>
+                  <span>型号</span>
+                  <input className="admin-input" value={editing.model} onChange={(e) => patchEdit({ model: e.target.value })} />
+                </label>
                 <label>
                   <span>中文名</span>
                   <input className="admin-input" value={editing.zh} onChange={(e) => patchEdit({ zh: e.target.value })} />
@@ -780,10 +576,6 @@ export default function AdminDock() {
                 <label>
                   <span>英文名</span>
                   <input className="admin-input" value={editing.en} onChange={(e) => patchEdit({ en: e.target.value })} />
-                </label>
-                <label>
-                  <span>型号</span>
-                  <input className="admin-input" value={editing.model} onChange={(e) => patchEdit({ model: e.target.value })} />
                 </label>
                 <label>
                   <span>单价（留空 = 待核价）</span>
@@ -796,68 +588,73 @@ export default function AdminDock() {
                 </label>
               </div>
 
-              <h4 className="admin-edit-h">图片（第一张是主图，详情页按顺序展示）</h4>
-              <div className="admin-gallery">
-                {editing.images.map((u, i) => (
-                  <div className={`admin-gimg${i === 0 ? ' main' : ''}`} key={u}>
-                    <img src={u} alt="" />
-                    {i === 0 ? (
-                      <em>主图</em>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const arr = [...editing.images];
-                          const [x] = arr.splice(i, 1);
-                          arr.unshift(x);
-                          patchEdit({ images: arr });
-                        }}
-                      >
-                        设为主图
-                      </button>
-                    )}
-                    <button type="button" className="admin-gdel" onClick={() => patchEdit({ images: editing.images.filter((_, k) => k !== i) })}>删除</button>
-                  </div>
-                ))}
-                {editing.newImages.map((n, i) => (
-                  <div className="admin-gimg new" key={n.preview}>
-                    <img src={n.preview} alt="" />
-                    <button type="button" className="admin-gdel" onClick={() => patchEdit({ newImages: editing.newImages.filter((_, k) => k !== i) })}>删除</button>
-                  </div>
-                ))}
-                <button type="button" className="admin-gadd" onClick={() => editFileRef.current?.click()}>＋ 添加图片</button>
-              </div>
-              <input
-                ref={editFileRef}
-                type="file"
-                accept="image/*"
-                multiple
-                hidden
-                onChange={async (ev) => {
-                  const files = [...(ev.target.files || [])];
-                  ev.target.value = '';
-                  if (!files.length) return;
-                  const items = [];
-                  for (const f of files) {
-                    const blob = await toWebp(f);
-                    items.push({ blob, preview: URL.createObjectURL(blob) });
-                  }
-                  setEditing((cur) => (cur ? { ...cur, newImages: [...cur.newImages, ...items] } : cur));
+              <h4 className="admin-edit-h">产品图片（第一张是主图；拖动可排序；可把图片直接拖进来）</h4>
+              <div
+                className={`admin-gallery${dropOver ? ' drop' : ''}`}
+                onDragOver={(ev) => { if (ev.dataTransfer.types.includes('Files')) { ev.preventDefault(); setDropOver(true); } }}
+                onDragLeave={() => setDropOver(false)}
+                onDrop={(ev) => {
+                  if (!ev.dataTransfer.files.length) return;
+                  ev.preventDefault();
+                  setDropOver(false);
+                  addGalleryFiles(ev.dataTransfer.files);
                 }}
-              />
+              >
+                {editing.gallery.map((g, i) => {
+                  const warn = imageWarning(g.w, g.h);
+                  return (
+                    <div
+                      key={g.key}
+                      className={`admin-gimg${i === 0 ? ' main' : ''}${g.blob ? ' new' : ''}${warn ? ' warn' : ''}${dragIdx === i ? ' dragging' : ''}`}
+                      draggable
+                      onDragStart={(ev) => { setDragIdx(i); ev.dataTransfer.effectAllowed = 'move'; }}
+                      onDragEnd={() => setDragIdx(-1)}
+                      onDragOver={(ev) => { if (dragIdx >= 0) ev.preventDefault(); }}
+                      onDrop={(ev) => {
+                        if (dragIdx < 0) return;
+                        ev.preventDefault();
+                        ev.stopPropagation();
+                        moveGallery(dragIdx, i);
+                        setDragIdx(-1);
+                      }}
+                      title={warn || undefined}
+                    >
+                      <SizedImg src={g.src} w={g.w} h={g.h} onSize={(w, h) => setGallerySize(g.key, w, h)} />
+                      {i === 0 ? <em>主图</em> : <button type="button" className="admin-gmain" onClick={() => moveGallery(i, 0)}>设为主图</button>}
+                      {g.blob && <em className="admin-gnew">待上传</em>}
+                      <span className="admin-gsize">{g.w ? `${g.w}×${g.h}` : '…'}</span>
+                      {warn && <span className="admin-gwarn">{warn}</span>}
+                      <span className="admin-gmove">
+                        <button type="button" disabled={i === 0} onClick={() => moveGallery(i, i - 1)} aria-label="前移">‹</button>
+                        <button type="button" disabled={i === editing.gallery.length - 1} onClick={() => moveGallery(i, i + 1)} aria-label="后移">›</button>
+                      </span>
+                      <button type="button" className="admin-gdel" onClick={() => patchEdit((e) => ({ gallery: e.gallery.filter((x) => x.key !== g.key) }))}>删除</button>
+                    </div>
+                  );
+                })}
+                <button type="button" className="admin-gadd" onClick={() => galleryFileRef.current?.click()}>
+                  ＋ 添加图片
+                  <small>可多选 / 拖拽</small>
+                </button>
+              </div>
+              <p className="admin-note">上传前会自动压缩为 webp（长边最大 1600px），单张不超过 {MAX_UPLOAD_MB}MB。删除只是不再引用，仓库里的原图会保留。</p>
+              <input ref={galleryFileRef} type="file" accept="image/*" multiple hidden onChange={(ev) => { const f = ev.target.files; addGalleryFiles(f); ev.target.value = ''; }} />
 
-              <h4 className="admin-edit-h">参数表（详情页展示）</h4>
+              <h4 className="admin-edit-h">参数表</h4>
               <div className="admin-specs">
-                {editing.specRows.map((r, i) => (
-                  <div className="admin-spec-row" key={i}>
-                    <input className="admin-input" placeholder="中文参数名" value={r.zk} onChange={(e) => patchEdit({ specRows: editing.specRows.map((x, k) => (k === i ? { ...x, zk: e.target.value } : x)) })} />
-                    <input className="admin-input" placeholder="中文值" value={r.zv} onChange={(e) => patchEdit({ specRows: editing.specRows.map((x, k) => (k === i ? { ...x, zv: e.target.value } : x)) })} />
-                    <input className="admin-input" placeholder="English name" value={r.ek} onChange={(e) => patchEdit({ specRows: editing.specRows.map((x, k) => (k === i ? { ...x, ek: e.target.value } : x)) })} />
-                    <input className="admin-input" placeholder="English value" value={r.ev} onChange={(e) => patchEdit({ specRows: editing.specRows.map((x, k) => (k === i ? { ...x, ev: e.target.value } : x)) })} />
-                    <button type="button" className="admin-gdel" onClick={() => patchEdit({ specRows: editing.specRows.filter((_, k) => k !== i) })}>×</button>
-                  </div>
-                ))}
-                <button type="button" className="admin-btn admin-btn-sm" onClick={() => patchEdit({ specRows: [...editing.specRows, { zk: '', zv: '', ek: '', ev: '' }] })}>＋ 添加一行参数</button>
+                {editing.specRows.map((r, i) => {
+                  const set = (k) => (ev) => patchEdit((e) => ({ specRows: e.specRows.map((x, n) => (n === i ? { ...x, [k]: ev.target.value } : x)) }));
+                  return (
+                    <div className="admin-spec-row" key={i}>
+                      <input className="admin-input" placeholder="中文参数名" value={r.zk} onChange={set('zk')} />
+                      <input className="admin-input" placeholder="中文值" value={r.zv} onChange={set('zv')} />
+                      <input className="admin-input" placeholder="English name" value={r.ek} onChange={set('ek')} />
+                      <input className="admin-input" placeholder="English value" value={r.ev} onChange={set('ev')} />
+                      <button type="button" className="admin-gdel" onClick={() => patchEdit((e) => ({ specRows: e.specRows.filter((_, n) => n !== i) }))} aria-label="删除这一行">×</button>
+                    </div>
+                  );
+                })}
+                <button type="button" className="admin-btn admin-btn-sm admin-btn-ghost" onClick={() => patchEdit((e) => ({ specRows: [...e.specRows, { zk: '', zv: '', ek: '', ev: '' }] }))}>＋ 添加一行参数</button>
               </div>
 
               <h4 className="admin-edit-h">尺码表（可选）</h4>
@@ -876,21 +673,73 @@ export default function AdminDock() {
                 <textarea className="admin-input admin-sizes-area" rows={3} value={editing.sizeRows} onChange={(e) => patchEdit({ sizeRows: e.target.value })} />
               </label>
 
-              <h4 className="admin-edit-h">详情文案（可选，显示在详情页「产品说明」）</h4>
-              <label className="admin-sizes">
-                <span>中文</span>
-                <textarea className="admin-input admin-desc" rows={3} value={editing.descZh} onChange={(e) => patchEdit({ descZh: e.target.value })} />
-              </label>
-              <label className="admin-sizes">
-                <span>English</span>
-                <textarea className="admin-input admin-desc" rows={3} value={editing.descEn} onChange={(e) => patchEdit({ descEn: e.target.value })} />
-              </label>
+              <h4 className="admin-edit-h">详情页内容（显示在参数表和尺码表下方）</h4>
+              <div className="admin-dtabs">
+                {[['zh', '中文'], ['en', 'English']].map(([l, label]) => (
+                  <button key={l} type="button" className={`admin-dtab${editing.detailLang === l ? ' on' : ''}`} onClick={() => patchEdit({ detailLang: l })}>
+                    {label}<em>{blocksOf(editing, l).length}</em>
+                  </button>
+                ))}
+                <button type="button" className="admin-link admin-dcopy" onClick={copyStructure}>从中文复制结构到英文</button>
+              </div>
+              <p className="admin-note">某种语言没填时，前台会显示另一种语言的内容。</p>
+
+              <div className="admin-blocks">
+                {blocksOf(editing, editing.detailLang).map((b, i, arr) => {
+                  const l = editing.detailLang;
+                  const upd = (patch) => setBlocks(l, (list) => list.map((x) => (x.key === b.key ? { ...x, ...patch } : x)));
+                  const mv = (d) => setBlocks(l, (list) => {
+                    const a = [...list];
+                    const j = i + d;
+                    if (j < 0 || j >= a.length) return a;
+                    [a[i], a[j]] = [a[j], a[i]];
+                    return a;
+                  });
+                  const warn = b.type === 'image' ? imageWarning(b.w, b.h) : '';
+                  return (
+                    <div className={`admin-block admin-block-${b.type}`} key={b.key}>
+                      <div className="admin-block-bar">
+                        <span>{b.type === 'heading' ? '小标题' : b.type === 'text' ? '段落' : '图片'}</span>
+                        <button type="button" disabled={i === 0} onClick={() => mv(-1)} aria-label="上移">↑</button>
+                        <button type="button" disabled={i === arr.length - 1} onClick={() => mv(1)} aria-label="下移">↓</button>
+                        <button type="button" className="admin-block-del" onClick={() => setBlocks(l, (list) => list.filter((x) => x.key !== b.key))}>删除</button>
+                      </div>
+                      {b.type === 'heading' && (
+                        <input className="admin-input" placeholder={l === 'zh' ? '小标题，如：产品特点' : 'Heading, e.g. Features'} value={b.text} onChange={(e) => upd({ text: e.target.value })} />
+                      )}
+                      {b.type === 'text' && (
+                        <textarea className="admin-input admin-desc" rows={4} placeholder={l === 'zh' ? '段落文字，空行分段' : 'Paragraph text'} value={b.text} onChange={(e) => upd({ text: e.target.value })} />
+                      )}
+                      {b.type === 'image' && (
+                        <div className="admin-block-img">
+                          <div className={`admin-block-pic${warn ? ' warn' : ''}`}>
+                            {b.src ? <SizedImg src={b.src} w={b.w} h={b.h} onSize={(w, h) => upd({ w, h })} /> : <span>未选图片</span>}
+                          </div>
+                          <div className="admin-block-meta">
+                            <span className="admin-note">{b.w ? `${b.w}×${b.h}` : ''}{b.upload ? ' · 待上传' : ''}</span>
+                            {warn && <span className="admin-gwarn static">{warn}</span>}
+                            <input className="admin-input" placeholder={l === 'zh' ? '图片说明（可选）' : 'Caption (optional)'} value={b.caption || ''} onChange={(e) => upd({ caption: e.target.value })} />
+                            <button type="button" className="admin-btn admin-btn-sm admin-btn-ghost" onClick={() => { blockTarget.current = { lang: l, key: b.key }; blockFileRef.current?.click(); }}>换一张</button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+                {!blocksOf(editing, editing.detailLang).length && <p className="admin-empty">还没有内容，用下面的按钮添加</p>}
+                <div className="admin-block-add">
+                  <button type="button" className="admin-btn admin-btn-sm admin-btn-ghost" onClick={() => addBlock('heading')}>＋ 小标题</button>
+                  <button type="button" className="admin-btn admin-btn-sm admin-btn-ghost" onClick={() => addBlock('text')}>＋ 段落</button>
+                  <button type="button" className="admin-btn admin-btn-sm admin-btn-ghost" onClick={() => addBlock('image')}>＋ 图片</button>
+                </div>
+              </div>
+              <input ref={blockFileRef} type="file" accept="image/*" multiple hidden onChange={(ev) => { const f = ev.target.files; onBlockFiles(f); ev.target.value = ''; }} />
             </div>
 
             <div className="admin-edit-foot">
-              <span className="admin-edit-tip">保存会以一次提交写回 GitHub，约 1–2 分钟上线</span>
-              <button type="button" className="admin-btn" disabled={busy} onClick={saveEdit}>{busy ? '保存中…' : '保存'}</button>
-              <button type="button" className="admin-btn admin-btn-ghost" onClick={() => setEditing(null)}>取消</button>
+              <span className="admin-edit-tip">{progress || '图片和资料会合成一次提交写回 GitHub，约 1–2 分钟上线'}</span>
+              <button type="button" className="admin-btn" disabled={busy} onClick={saveEdit}>{busy ? '保存中…' : editing.isNew ? '保存并发布' : '保存'}</button>
+              <button type="button" className="admin-btn admin-btn-ghost" disabled={busy} onClick={() => setEditing(null)}>取消</button>
             </div>
           </div>
         </div>

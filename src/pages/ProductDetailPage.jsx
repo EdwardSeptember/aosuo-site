@@ -136,6 +136,14 @@ export default function ProductDetailPage() {
   const sizes = product.sizes;
   const desc = product.desc || null;
   const descText = desc ? (lang === 'zh' ? (desc.zh || desc.en) : (desc.en || desc.zh)) : '';
+  // 详情块：当前语言为空时用另一种语言
+  const detail = product.detail || null;
+  const detailBlocks = (() => {
+    if (!detail) return [];
+    const a = (lang === 'zh' ? detail.zh : detail.en) || [];
+    const b = (lang === 'zh' ? detail.en : detail.zh) || [];
+    return a.length ? a : b;
+  })();
   const name = lang === 'zh' ? product.zh : product.en;
   const altName = lang === 'zh' ? product.en : product.zh;
 
@@ -372,7 +380,7 @@ export default function ProductDetailPage() {
               </>
             )}
 
-            {descText && (
+            {!detailBlocks.length && descText && (
               <>
                 <div className={`pd-specs-head${specs.length > 0 || (sizes && sizes.rows && sizes.rows.length) ? ' pd-specs-head-sub' : ''}`}>
                   <h2>{pick(UI.descTitle, lang)}</h2>
@@ -385,12 +393,39 @@ export default function ProductDetailPage() {
               </>
             )}
 
-            {specs.length === 0 && !(sizes && sizes.rows && sizes.rows.length > 0) && (
+            {specs.length === 0 && !(sizes && sizes.rows && sizes.rows.length > 0) && !detailBlocks.length && (
               <p className="pd-nospec">{pick(UI.nospec, lang)}</p>
             )}
 
           </div>
         </div>
+
+        {detailBlocks.length > 0 && (
+          <div className="pd-detail" data-component="product-detail-blocks">
+            <div className="pd-specs-head">
+              <h2>{pick(UI.descTitle, lang)}</h2>
+            </div>
+            {detailBlocks.map((b, i) => {
+              if (b.type === 'heading') return <h3 className="pd-detail-h" key={i}>{b.text}</h3>;
+              if (b.type === 'text') {
+                return (
+                  <div className="pd-detail-text" key={i}>
+                    {String(b.text || '').split(/\n+/).filter((t) => t.trim()).map((t, k) => <p key={k}>{t}</p>)}
+                  </div>
+                );
+              }
+              if (b.type === 'image' && b.src) {
+                return (
+                  <figure className="pd-detail-fig" key={i}>
+                    <img src={b.src} alt={b.caption || name} loading="lazy" decoding="async" />
+                    {b.caption && <figcaption>{b.caption}</figcaption>}
+                  </figure>
+                );
+              }
+              return null;
+            })}
+          </div>
+        )}
 
         {related.length > 0 && (
           <div className="pd-related">
