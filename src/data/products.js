@@ -2,17 +2,15 @@
 // 矫形来自供应商《祥和 2025 年产品目录》，衬垫来自 ALPS 2026 价格政策。
 // 字段：id / cat / zh / en / model / image / images / specs / sizes(可选)
 import { kneeProducts } from "./knees";
-import { hipProducts } from "./hips";
 import { orthoticsProducts } from "./orthotics";
 import { linerProducts } from "./liner";
 import { buildCatalog } from "./variants";
 
 export const productCategories = [
   { id: "prosthetic-feet", zh: "假足", en: "Prosthetic Feet", count: 30 },
-  { id: "knee-joints", zh: "假腿膝关节", en: "Knee Joints", count: 43 },
+  { id: "knee-joints", zh: "假腿膝关节", en: "Knee Joints", count: 47 },
   { id: "lower-limb-parts", zh: "下肢假肢部件", en: "Lower Limb Parts", count: 103 },
-  { id: "prosthetic-machines", zh: "义肢机", en: "Prosthetic Machines", count: 5 },
-  { id: "hip-joints", zh: "假肢髋关节", en: "Hip Joints", count: 4 },
+  { id: "prosthetic-machines", zh: "机器", en: "Machines", count: 5 },
   { id: "cosmetics", zh: "假肢美容", en: "Prosthetic Cosmetics", count: 16 },
   { id: "raw-materials", zh: "假肢原材料", en: "Raw Materials", count: 15 },
   { id: "orthotics", zh: "矫形", en: "Orthotics", count: 66 },
@@ -21,7 +19,6 @@ export const productCategories = [
 
 export const allProducts = [
   ...kneeProducts,
-  ...hipProducts,
   ...orthoticsProducts,
   ...linerProducts,
   {

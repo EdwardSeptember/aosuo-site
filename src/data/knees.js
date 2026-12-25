@@ -1,4 +1,4 @@
-// 膝关节系列（knee-joints）—— 取自《目录 (1).xlsx》膝关节工作表，共 43 款（已剔除 4 款髋关节）。
+// 膝关节系列（knee-joints）—— 取自《目录 (1).xlsx》膝关节工作表，共 47 款（43 款膝关节 + 4 款髋关节 7A6 / 7A7 / 7E4 / 7E5）。
 // 字段：id / cat / zh / en / model / image / images / specs
 
 export const kneeProducts = [
@@ -474,5 +474,49 @@ export const kneeProducts = [
     image: "/assets/images/knees/knee-bk12-g.webp",
     images: ["/assets/images/knees/knee-bk12-g.webp"],
     specs: [{"en": ["Material", "Aluminum Alloy"], "zh": ["材质", "铝合金"]}, {"en": ["Design", "Basic, Practical, and Easy to Fit (Max. User Weight: 120 kg)"], "zh": ["特点", "Basic, Practical, and Easy to Fit (Max. User Weight: 120 kg)"]}],
+  },
+  {
+    id: "hip-7a6",
+    cat: "knee-joints",
+    zh: "四杆髋关节",
+    en: "Four Bar Hip Joint",
+    model: "7A6",
+    price: {"amount": 107.9, "currency": "USD"},
+    image: "/assets/images/hips/hip-7a6.webp",
+    images: ["/assets/images/hips/hip-7a6.webp"],
+    specs: [{"en": ["Material", "Stainless steel"], "zh": ["材质", "不锈钢"]}],
+  },
+  {
+    id: "hip-7a7",
+    cat: "knee-joints",
+    zh: "铝合金四杆髋关节",
+    en: "Aluminum Four Bar Hip Joint",
+    model: "7A7",
+    price: {"amount": 111.8, "currency": "USD"},
+    image: "/assets/images/hips/hip-7a7.webp",
+    images: ["/assets/images/hips/hip-7a7.webp"],
+    specs: [{"en": ["Material", "Aluminum Alloy"], "zh": ["材质", "铝合金"]}],
+  },
+  {
+    id: "hip-7e4",
+    cat: "knee-joints",
+    zh: "单轴髋关节（带伸展辅助）",
+    en: "Single Axis Hip Joint With Extension Assist",
+    model: "7E4",
+    price: {"amount": 140.4, "currency": "USD"},
+    image: "/assets/images/hips/hip-7e4.webp",
+    images: ["/assets/images/hips/hip-7e4.webp"],
+    specs: [{"en": ["Material", "Aluminum Alloy"], "zh": ["材质", "铝合金"]}],
+  },
+  {
+    id: "hip-7e5",
+    cat: "knee-joints",
+    zh: "单轴髋关节（带伸展辅助与锁定）",
+    en: "Single Axis Hip Joint With Extension Assist and Lock",
+    model: "7E5",
+    price: {"amount": 140.4, "currency": "USD"},
+    image: "/assets/images/hips/hip-7e5.webp",
+    images: ["/assets/images/hips/hip-7e5.webp"],
+    specs: [{"en": ["Material", "Aluminum Alloy"], "zh": ["材质", "铝合金"]}],
   },
 ];

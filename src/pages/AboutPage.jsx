@@ -10,8 +10,8 @@ const UI = {
   title: { zh: '关于 AOSUO', en: 'About AOSUO' },
   sub: { zh: '把假肢与矫形部件做全、做稳，让装配师少等一件货。', en: 'A complete, dependable range of prosthetic and orthotic parts — so fitters wait less.' },
   intro: {
-    zh: 'AOSUO 是一家专注假肢与矫形部件的供应商：假足、膝关节、下肢部件、髋关节、矫形支具、残肢衬垫，以及车间用的义肢机与原材料。我们把产品线按装配场景串起来，让一家机构在同一张订单里配齐大部分常用件。',
-    en: 'AOSUO supplies prosthetic and orthotic components: feet, knee joints, lower-limb parts, hip joints, orthotic braces, liners, plus workshop equipment and raw materials. The range is organised around the fitting bench, so a clinic can cover most routine parts in one order.',
+    zh: 'AOSUO 是一家专注假肢与矫形部件的供应商：假足、膝关节与髋关节、下肢部件、矫形支具、残肢衬垫，以及车间用的机器与原材料。我们把产品线按装配场景串起来，让一家机构在同一张订单里配齐大部分常用件。',
+    en: 'AOSUO supplies prosthetic and orthotic components: feet, knee and hip joints, lower-limb parts, orthotic braces, liners, plus workshop machines and raw materials. The range is organised around the fitting bench, so a clinic can cover most routine parts in one order.',
   },
   intro2: {
     zh: '标准件常备库存，非标件可按图纸打样；出口订单按目的地法规准备随附文件。',

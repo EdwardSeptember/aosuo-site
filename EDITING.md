@@ -33,7 +33,7 @@ git push
 | 首页顶部文案、统计条、导航、页脚文字 | `src/data.js` |
 | 首页 3D 书架上的 9 本产品册（标题、封面色、封面图、简介、代表型号） | `src/data/catalogs.js` |
 | 产品中心全部产品（名称、型号、参数、图片路径、所属系列） | `src/data/products.js`（抓取的基础 7 类） |
-| 膝关节 / 髋关节 / 矫形 / 衬垫 四批单独数据 | `src/data/knees.js`、`hips.js`、`orthotics.js`、`liner.js` |
+| 膝关节（含髋关节） / 矫形 / 衬垫 三批单独数据 | `src/data/knees.js`、`orthotics.js`、`liner.js` |
 | 产品图片 | `public/assets/images/` 下的 `catalog/`、`detail/`、`products/`、`knees/`、`hips/`、`orthotics/`、`liner/` |
 | 页面文案与版式 | `src/pages/`（关于、联系、产品中心）和 `src/components/` |
 
@@ -157,4 +157,4 @@ git push
 
 ### 新增产品
 - 点面板上的「＋ 新增产品」，打开和编辑一样的弹窗：系列、型号、名称、单价、图片、参数、尺码、详情可以一次填完，点「保存并发布」。
-- 新产品会写进所选系列对应的数据文件：膝关节 → `knees.js`、髋关节 → `hips.js`、矫形 → `orthotics.js`、衬垫 → `liner.js`，其他系列 → `products.js`。新上传的图片统一放在 `public/assets/images/catalog/`，文件名只含小写字母、数字和短横线。
+- 新产品会写进所选系列对应的数据文件：膝关节 / 髋关节 → `knees.js`、矫形 → `orthotics.js`、衬垫 → `liner.js`，其他系列 → `products.js`。新上传的图片统一放在 `public/assets/images/catalog/`，文件名只含小写字母、数字和短横线。

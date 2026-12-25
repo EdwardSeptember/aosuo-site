@@ -10,14 +10,12 @@ export const BRANCH = 'main';
 export const DATA_FILES = [
   'src/data/products.js',
   'src/data/knees.js',
-  'src/data/hips.js',
   'src/data/orthotics.js',
   'src/data/liner.js',
 ];
 // 每个分类写到哪个数据文件（新增产品用）
 export const CAT_FILE = {
   'knee-joints': 'src/data/knees.js',
-  'hip-joints': 'src/data/hips.js',
   orthotics: 'src/data/orthotics.js',
   liner: 'src/data/liner.js',
 };

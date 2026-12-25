@@ -20,8 +20,8 @@ export default function ProductsPage() {
   useSeo({
     title: lang === 'zh' ? `产品中心 · ${allProducts.length} 款假肢与矫形部件 | AOSUO` : `Products · ${allProducts.length} prosthetic & orthotic parts | AOSUO`,
     description: lang === 'zh'
-      ? `浏览 AOSUO 全部 ${productCategories.length} 大系列、${allProducts.length} 款产品：假足、膝关节、髋关节、下肢部件、矫形支具、衬垫与车间设备，可按型号搜索并一键加入询价单。`
-      : `Browse all ${allProducts.length} AOSUO products across ${productCategories.length} lines: feet, knee joints, hips, lower-limb parts, orthotics, liners and workshop equipment. Search by model and add to a quote list.`,
+      ? `浏览 AOSUO 全部 ${productCategories.length} 大系列、${allProducts.length} 款产品：假足、膝关节与髋关节、下肢部件、矫形支具、衬垫与车间机器，可按型号搜索并一键加入询价单。`
+      : `Browse all ${allProducts.length} AOSUO products across ${productCategories.length} lines: feet, knee and hip joints, lower-limb parts, orthotics, liners and workshop machines. Search by model and add to a quote list.`,
   });
   const [params, setParams] = useSearchParams();
   const initialCat = params.get('cat');
