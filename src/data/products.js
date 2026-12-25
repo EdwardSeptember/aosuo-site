@@ -13,7 +13,7 @@ export const productCategories = [
   { id: "prosthetic-machines", zh: "机器", en: "Machines", count: 5 },
   { id: "cosmetics", zh: "假肢美容", en: "Prosthetic Cosmetics", count: 16 },
   { id: "raw-materials", zh: "假肢原材料", en: "Raw Materials", count: 15 },
-  { id: "orthotics", zh: "矫形", en: "Orthotics", count: 66 },
+  { id: "orthotics", zh: "矫形", en: "Orthotics", count: 65 },
   { id: "liner", zh: "衬垫", en: "Liners", count: 83 },
 ];
 
