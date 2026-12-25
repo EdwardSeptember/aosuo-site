@@ -11,10 +11,7 @@ const GAP = 12;
 const STEP = BOOK_T + GAP; // 相邻书脊间距 48px
 const BASE_ANGLE = 50;
 const Z_POP = 55;
-const Z_HOVER = 80; // 悬停时飞到正中的那本，压在其它书之上
 const STAGE_H = 470;
-const HOVER_DELAY = 170; // 指针在书上停留多久才切换焦点（ms）
-const HOVER_JITTER = 6; // 小于该位移视为手抖，不重新判定悬停
 // 按书本数量计算全部排开所需的最小舞台宽度（最末一本在选中首册时偏移最大）
 const STAGE_NEED_W = (() => {
   const maxDist = Math.max(1, catalogs.length - 1);
@@ -150,14 +147,14 @@ function CoverArt({ id }) {
 }
 
 /* 单本 3D 书：封面 / 封底 / 书脊 / 纸页切口 */
-function Book3D({ catalog, index, flipped, parallax, onClick, dim = false }) {
+function Book3D({ catalog, index, flipped, parallax, onClick }) {
   const num = String(index + 1).padStart(2, '0');
   const style = {
     '--w': `${BOOK_W}px`,
     '--h': `${BOOK_H}px`,
     '--t': `${BOOK_T}px`,
-    '--c': dim ? shade(catalog.color, 0.58) : catalog.color,
-    '--c-dark': dim ? shade(catalog.color, 0.4) : shade(catalog.color, 0.68),
+    '--c': catalog.color,
+    '--c-dark': shade(catalog.color, 0.68),
   };
   if (parallax) {
     style.transform = `rotateX(${parallax.rx}deg) rotateY(${parallax.ry}deg)`;
@@ -206,17 +203,12 @@ export default function BookShelf() {
   const { lang } = useLang();
   const total = catalogs.length;
   const [selected, setSelected] = useState(0);
-  const [hovered, setHovered] = useState(null);
   const [open, setOpen] = useState(false);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
   const [scale, setScale] = useState(1);
   const stageRef = useRef(null);
   const dragRef = useRef(null);
   const suppressRef = useRef(false);
-  const hoveredRef = useRef(null);
-  const pendingRef = useRef(undefined); // undefined=无待定；number=等待生效的悬停目标
-  const hoverTimerRef = useRef(0);
-  const hoverAnchorRef = useRef(null);
 
   /* 舞台宽度不足时整体等比缩小，保证 7 本书都能看到、不横向溢出 */
   useEffect(() => {
@@ -229,35 +221,7 @@ export default function BookShelf() {
     return () => ro.disconnect();
   }, []);
 
-  const stopHoverTimer = useCallback(() => {
-    window.clearTimeout(hoverTimerRef.current);
-    hoverTimerRef.current = 0;
-    pendingRef.current = undefined;
-  }, []);
-
-  /* 悬停意图：指针在某本书上停住片刻才切换焦点，快速扫过时书架不跟着来回追 */
-  const scheduleHover = useCallback((idx) => {
-    if (pendingRef.current === idx) return;
-    if (pendingRef.current === undefined && hoveredRef.current === idx) return;
-    window.clearTimeout(hoverTimerRef.current);
-    pendingRef.current = idx;
-    hoverTimerRef.current = window.setTimeout(() => {
-      hoverTimerRef.current = 0;
-      pendingRef.current = undefined;
-      if (hoveredRef.current === idx) return;
-      hoveredRef.current = idx;
-      setHovered(idx);
-    }, HOVER_DELAY);
-  }, []);
-
-  useEffect(() => () => window.clearTimeout(hoverTimerRef.current), []);
-
-  const goTo = useCallback((n) => {
-    stopHoverTimer();
-    hoveredRef.current = null;
-    setHovered(null);
-    setSelected(((n % total) + total) % total);
-  }, [stopHoverTimer, total]);
+  const goTo = useCallback((n) => setSelected(((n % total) + total) % total), [total]);
   const next = useCallback(() => goTo(selected + 1), [goTo, selected]);
   const prev = useCallback(() => goTo(selected - 1), [goTo, selected]);
 
@@ -284,65 +248,16 @@ export default function BookShelf() {
     };
   }, [open]);
 
-  /* 命中表：在「静止布局」下逐点采样，指针落在哪本书看得见的位置就命中哪本。
-     悬停只会让一本书飞到正中，其余书不动，所以这张表在 selected 变化前一直有效，
-     不会出现「书飞走后指针落到另一本书上」的连锁切换。 */
-  const hitMapRef = useRef(null);
-  const hitMapTimerRef = useRef(0);
-
-  const buildHitMap = useCallback(() => {
+  const onMove = (e) => {
     const el = stageRef.current;
-    if (!el) return false;
-    if (hoveredRef.current != null) return false; // 等回到静止布局再采样
+    if (!el || open) return;
     const r = el.getBoundingClientRect();
-    if (!r.width || !r.height) return false;
-    const s = scale || 1;
-    const yMin = r.top + 96 * s;
-    const yMax = yMin + BOOK_H * s;
-    const midY = (yMin + yMax) / 2;
-    const step = 4;
-    const xs = [];
-    for (let x = Math.floor(r.left); x <= r.right; x += step) {
-      const e = document.elementFromPoint(x, midY);
-      const slot = e instanceof Element ? e.closest('[data-book]') : null;
-      xs.push(slot ? Number(slot.dataset.book) : -1);
-    }
-    hitMapRef.current = { x0: Math.floor(r.left), step, xs, yMin, yMax };
-    return true;
-  }, [scale]);
-
-  useEffect(() => {
-    hitMapRef.current = null;
-    window.clearTimeout(hitMapTimerRef.current);
-    let tries = 0;
-    const tryBuild = () => {
-      if (buildHitMap()) return;
-      if (tries < 6) {
-        tries += 1;
-        hitMapTimerRef.current = window.setTimeout(tryBuild, 260);
-      }
-    };
-    // 等排布过渡（1.05s）结束再采样
-    hitMapTimerRef.current = window.setTimeout(tryBuild, 1150);
-    return () => window.clearTimeout(hitMapTimerRef.current);
-  }, [selected, scale, buildHitMap]);
-
-  const hitTestBook = (clientX, clientY) => {
-    const m = hitMapRef.current;
-    if (!m) return -1;
-    if (clientY < m.yMin || clientY > m.yMax) return -1;
-    const i = Math.round((clientX - m.x0) / m.step);
-    if (i < 0 || i >= m.xs.length) return -1;
-    return m.xs[i];
+    const px = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+    const py = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+    setTilt({ rx: -py * 6, ry: px * 6 });
   };
 
-  const onLeave = () => {
-    stopHoverTimer();
-    hoverAnchorRef.current = null;
-    hoveredRef.current = null;
-    setHovered(null);
-    setTilt({ rx: 0, ry: 0 });
-  };
+  const onLeave = () => setTilt({ rx: 0, ry: 0 });
 
   const onPointerDown = (e) => {
     if (open) return;
@@ -356,30 +271,6 @@ export default function BookShelf() {
         d.moved = true;
       }
     }
-    const el = stageRef.current;
-    if (!el || open || d?.moved) return;
-
-    // 视差微倾跟随指针
-    const r = el.getBoundingClientRect();
-    const px = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
-    const py = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
-    setTilt({
-      rx: -Math.max(-1, Math.min(1, py)) * 6,
-      ry: Math.max(-1, Math.min(1, px)) * 6,
-    });
-
-    if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
-    // 手抖忽略：位移过小就不重新判定，避免连锁切换
-    const a = hoverAnchorRef.current;
-    if (a && Math.abs(e.clientX - a.x) < HOVER_JITTER && Math.abs(e.clientY - a.y) < HOVER_JITTER) {
-      return;
-    }
-    hoverAnchorRef.current = { x: e.clientX, y: e.clientY };
-    // 按「静止布局」的几何位置判定悬停目标（不依赖 DOM 命中），
-    // 这样被悬停的书飞走后指针不会落到另一本书上，不会引起连锁切换
-    const idx = hitTestBook(e.clientX, e.clientY);
-    if (idx < 0) return;
-    scheduleHover(idx);
   };
 
   const onPointerUp = (e) => {
@@ -400,14 +291,8 @@ export default function BookShelf() {
 
   const onBookClick = (i) => {
     if (suppressRef.current) return;
-    // 悬停飞出中的那本：第一次点击先把它设为选中，再点一次才打开抽屉
-    const isFlying = hovered != null && hovered === i && i !== selected;
-    if (i === selected && !isFlying) {
-      stopHoverTimer();
-      hoveredRef.current = null;
-      setHovered(null);
-      setOpen(true);
-    } else goTo(i);
+    if (i === selected) setOpen(true);
+    else goTo(i);
   };
 
   const active = catalogs[selected];
@@ -427,54 +312,47 @@ export default function BookShelf() {
           transform: scale < 1 ? `scale(${scale})` : undefined,
           transformOrigin: 'center top',
         }}
-        onPointerLeave={onLeave}
+        onMouseMove={onMove}
+        onMouseLeave={onLeave}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
       >
         <div className="shelf-3d">
           {catalogs.map((catalog, i) => {
-            // 其余书永远按「选中的那本」排布，不跟着悬停换位
             const offset = i - selected;
             const dist = Math.abs(offset);
-            const isHovered = hovered != null && hovered === i;
-            // 飞到正中的那本一律正面朝外
-            const flip = isHovered ? false : offset < 0;
-            const dim = hovered != null && !isHovered;
-            const angle = offset === 0 ? 0 : BASE_ANGLE + (dist - 1) * 4;
-            const theta = isHovered ? 0 : (offset === 0 ? 0 : Math.sign(offset) * angle);
+            const flip = offset < 0;
+            const angle = BASE_ANGLE + (dist - 1) * 4;
+            const theta = offset === 0 ? 0 : Math.sign(offset) * angle;
             const spineX =
               offset === 0
                 ? -BOOK_W / 2
                 : Math.sign(offset) * (BOOK_W / 2 + GAP + (dist - 1) * STEP);
-            // 统一以「书块中心」为变换原点，避免居中 / 侧立两种轴心之间瞬跳
+            const tx = flip ? spineX - BOOK_W / 2 : spineX + BOOK_W / 2;
+            const z = offset === 0 ? Z_POP : 0;
+            const slotTransform = `translate3d(${tx}px, 0px, ${z}px) rotateY(${theta}deg)`;
+            const slotOrigin = flip ? '100% 50%' : '0% 50%';
+
             const centerShift = (BOOK_W / 2) * Math.cos((Math.abs(theta) * Math.PI) / 180);
             const centerX = offset === 0 ? 0 : (flip ? spineX - centerShift : spineX + centerShift);
-            // 悬停的那本单独飞到正中并抬高到最上层，其余书原地不动只变暗；
-            // 不再整排换位，避免所有书同时穿过中心互相穿插
-            const tx = isHovered ? 0 : centerX;
-            const z = isHovered ? Z_HOVER : (offset === 0 ? Z_POP : 0);
-            const zoom = isHovered ? 1.08 : 1;
-            const slotTransform = `translate3d(${tx}px, 0px, ${z}px) rotateY(${theta}deg) scale(${zoom})`;
 
             return (
               <div
                 key={catalog.id}
                 className="book-slot"
-                data-book={i}
                 style={{
                   '--w': `${BOOK_W}px`,
                   '--h': `${BOOK_H}px`,
                   transform: slotTransform,
-                  transformOrigin: '50% 50%',
+                  transformOrigin: slotOrigin,
                 }}
               >
                 <Book3D
                   catalog={catalog}
                   index={i}
                   flipped={flip}
-                  dim={dim}
-                  parallax={isHovered || (offset === 0 && hovered == null) ? tilt : null}
+                  parallax={offset === 0 ? tilt : null}
                   onClick={() => onBookClick(i)}
                 />
               </div>
