@@ -12,6 +12,8 @@ const STEP = BOOK_T + GAP; // 相邻书脊间距 48px
 const BASE_ANGLE = 50;
 const Z_POP = 55;
 const STAGE_H = 470;
+const HOVER_DELAY = 170; // 指针在书上停留多久才切换焦点（ms）
+const HOVER_JITTER = 6; // 小于该位移视为手抖，不重新判定悬停
 // 按书本数量计算全部排开所需的最小舞台宽度（最末一本在选中首册时偏移最大）
 const STAGE_NEED_W = (() => {
   const maxDist = Math.max(1, catalogs.length - 1);
@@ -210,6 +212,10 @@ export default function BookShelf() {
   const stageRef = useRef(null);
   const dragRef = useRef(null);
   const suppressRef = useRef(false);
+  const hoveredRef = useRef(null);
+  const pendingRef = useRef(undefined); // undefined=无待定；number=等待生效的悬停目标
+  const hoverTimerRef = useRef(0);
+  const hoverAnchorRef = useRef(null);
 
   /* 舞台宽度不足时整体等比缩小，保证 7 本书都能看到、不横向溢出 */
   useEffect(() => {
@@ -222,10 +228,35 @@ export default function BookShelf() {
     return () => ro.disconnect();
   }, []);
 
+  const stopHoverTimer = useCallback(() => {
+    window.clearTimeout(hoverTimerRef.current);
+    hoverTimerRef.current = 0;
+    pendingRef.current = undefined;
+  }, []);
+
+  /* 悬停意图：指针在某本书上停住片刻才切换焦点，快速扫过时书架不跟着来回追 */
+  const scheduleHover = useCallback((idx) => {
+    if (pendingRef.current === idx) return;
+    if (pendingRef.current === undefined && hoveredRef.current === idx) return;
+    window.clearTimeout(hoverTimerRef.current);
+    pendingRef.current = idx;
+    hoverTimerRef.current = window.setTimeout(() => {
+      hoverTimerRef.current = 0;
+      pendingRef.current = undefined;
+      if (hoveredRef.current === idx) return;
+      hoveredRef.current = idx;
+      setHovered(idx);
+    }, HOVER_DELAY);
+  }, []);
+
+  useEffect(() => () => window.clearTimeout(hoverTimerRef.current), []);
+
   const goTo = useCallback((n) => {
+    stopHoverTimer();
+    hoveredRef.current = null;
     setHovered(null);
     setSelected(((n % total) + total) % total);
-  }, [total]);
+  }, [stopHoverTimer, total]);
   const next = useCallback(() => goTo(selected + 1), [goTo, selected]);
   const prev = useCallback(() => goTo(selected - 1), [goTo, selected]);
 
@@ -252,18 +283,12 @@ export default function BookShelf() {
     };
   }, [open]);
 
-  const onMove = (e) => {
-    const el = stageRef.current;
-    if (!el || open) return;
-    const r = el.getBoundingClientRect();
-    const px = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
-    const py = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
-    setTilt({ rx: -py * 6, ry: px * 6 });
-  };
-
   const onLeave = () => {
-    setTilt({ rx: 0, ry: 0 });
+    stopHoverTimer();
+    hoverAnchorRef.current = null;
+    hoveredRef.current = null;
     setHovered(null);
+    setTilt({ rx: 0, ry: 0 });
   };
 
   const onPointerDown = (e) => {
@@ -278,6 +303,29 @@ export default function BookShelf() {
         d.moved = true;
       }
     }
+    const el = stageRef.current;
+    if (!el || open || d?.moved) return;
+
+    // 视差微倾跟随指针
+    const r = el.getBoundingClientRect();
+    const px = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+    const py = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+    setTilt({
+      rx: -Math.max(-1, Math.min(1, py)) * 6,
+      ry: Math.max(-1, Math.min(1, px)) * 6,
+    });
+
+    if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+    // 手抖忽略：书架移动后指针其实已不在原来的书上，位移过小就不重新判定，避免连锁切换
+    const a = hoverAnchorRef.current;
+    if (a && Math.abs(e.clientX - a.x) < HOVER_JITTER && Math.abs(e.clientY - a.y) < HOVER_JITTER) {
+      return;
+    }
+    hoverAnchorRef.current = { x: e.clientX, y: e.clientY };
+    const slot = e.target instanceof Element ? e.target.closest('[data-book]') : null;
+    // 指在书缝 / 空白处时保持当前焦点，不回弹
+    if (!slot) return;
+    scheduleHover(Number(slot.dataset.book));
   };
 
   const onPointerUp = (e) => {
@@ -298,8 +346,12 @@ export default function BookShelf() {
 
   const onBookClick = (i) => {
     if (suppressRef.current) return;
-    if (i === selected) setOpen(true);
-    else goTo(i);
+    if (i === selected) {
+      stopHoverTimer();
+      hoveredRef.current = null;
+      setHovered(null);
+      setOpen(true);
+    } else goTo(i);
   };
 
   const active = catalogs[selected];
@@ -321,8 +373,7 @@ export default function BookShelf() {
           transform: scale < 1 ? `scale(${scale})` : undefined,
           transformOrigin: 'center top',
         }}
-        onMouseMove={onMove}
-        onMouseLeave={onLeave}
+        onPointerLeave={onLeave}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
@@ -354,8 +405,7 @@ export default function BookShelf() {
               <div
                 key={catalog.id}
                 className="book-slot"
-                onMouseEnter={() => setHovered(i)}
-                onMouseLeave={() => setHovered(null)}
+                data-book={i}
                 style={{
                   '--w': `${BOOK_W}px`,
                   '--h': `${BOOK_H}px`,
