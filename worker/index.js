@@ -72,6 +72,9 @@ async function handleQuote(request, env) {
   const email = str(body.email, 160);
   const country = str(body.country, 80);
   const notes = str(body.notes, 2000);
+  const trade = str(body.trade, 40);
+  const volume = str(body.volume, 120);
+  const oem = str(body.oem, 120);
   const no = str(body.no, 40) || `AOSUO-Q-${Date.now().toString(36).toUpperCase()}`;
   const date = str(body.date, 20) || new Date().toISOString().slice(0, 10);
   const lang = body.lang === 'en' ? 'en' : 'zh';
@@ -107,9 +110,13 @@ async function handleQuote(request, env) {
 
   const L = lang === 'en'
     ? { no: 'Quote No.', date: 'Date', company: 'Company', contact: 'Contact', email: 'Email', country: 'Country', notes: 'Notes',
+        trade: 'Incoterms', volume: 'Estimated volume', oem: 'OEM / packing', receipt: 'Quote request received',
+        receiptSub: 'We will reply with the official quotation within one to two working days.',
         cols: ['#', 'Product', 'Model', 'Spec', 'Qty', 'Unit Price', 'Subtotal'], tbd: 'TBD', tbdLong: 'TBD / 待核价',
         totalQty: 'Total qty', total: 'Total', title: 'New quote request', sub: 'Submitted from the AOSUO website' }
     : { no: '报价编号', date: '日期', company: '公司', contact: '联系人', email: '邮箱', country: '国家/地区', notes: '备注',
+        trade: '贸易条款', volume: '预计采购量', oem: 'OEM / 包装', receipt: '已收到你的询价单',
+        receiptSub: '我们会在 1–2 个工作日内回复正式报价。',
         cols: ['#', '产品', '型号', '规格', '数量', '单价', '小计'], tbd: '待核价', tbdLong: '待核价 / TBD',
         totalQty: '合计数量', total: '总价', title: '新的询价单', sub: '来自 AOSUO 官网询价单模块' };
 
@@ -161,6 +168,12 @@ async function handleQuote(request, env) {
         </td>
       </tr>
     </table>
+
+    ${trade || volume || oem ? `<table style="width:100%;font-size:12px;line-height:1.7;margin-bottom:14px" cellpadding="0" cellspacing="0">
+      ${trade ? `<tr><td style="width:50%;vertical-align:top"><span style="color:#8a8a8e">${esc(L.trade)}：</span>${esc(trade)}</td>` : '<td></td>'}
+      ${volume ? `<td style="width:50%;vertical-align:top"><span style="color:#8a8a8e">${esc(L.volume)}：</span>${esc(volume)}</td></tr>` : '<td></td></tr>'}
+      ${oem ? `<tr><td colspan="2"><span style="color:#8a8a8e">${esc(L.oem)}：</span>${esc(oem)}</td></tr>` : ''}
+    </table>` : ''}
 
     ${notes ? `<div style="background:#faf9f6;border:1px solid #e7e5e0;border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.65;margin-bottom:16px"><span style="color:#8a8a8e">${esc(L.notes)}：</span>${esc(notes).replace(/\n/g, '<br>')}</div>` : ''}
 
@@ -218,6 +231,39 @@ async function handleQuote(request, env) {
     try { detail = await upstream.text(); } catch (e) { detail = ''; }
     return json({ error: '邮件发送失败', code: 'MAIL_FAILED', detail: detail.slice(0, 300) }, 502);
   }
+
+  // 给客户发一封回执（失败不影响主流程）
+  try {
+    const receiptHtml = `<!doctype html><html><body style="margin:0;padding:24px;background:#f6f5f1;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;color:#1b1b1d">
+  <div style="max-width:640px;margin:0 auto;background:#fff;border:1px solid #e7e5e0;border-radius:12px;padding:26px 28px">
+    <div style="font-size:18px;font-weight:700;letter-spacing:.14em">AOSUO</div>
+    <div style="font-size:10px;letter-spacing:.18em;color:#8a8a8e;text-transform:uppercase;margin-bottom:18px">Prosthetics &amp; Orthotics</div>
+    <div style="font-size:16px;font-weight:600;margin-bottom:6px">${esc(L.receipt)}</div>
+    <div style="font-size:12.5px;line-height:1.7;color:#55555a;margin-bottom:16px">${esc(L.receiptSub)}</div>
+    <div style="border:1px dashed #cfcac1;border-radius:8px;padding:10px 14px;font-size:15px;font-weight:700;letter-spacing:.05em;margin-bottom:16px">${esc(no)}</div>
+    <div style="font-size:12px;line-height:1.8;color:#55555a">
+      <div><span style="color:#8a8a8e">${esc(L.date)}：</span>${esc(date)}</div>
+      <div><span style="color:#8a8a8e">${esc(L.company)}：</span>${esc(company)}</div>
+      <div><span style="color:#8a8a8e">${esc(L.contact)}：</span>${esc(contact)}</div>
+      <div><span style="color:#8a8a8e">${esc(L.totalQty)}：</span>${totalQty} pcs</div>
+    </div>
+    <div style="margin-top:18px;padding-top:10px;border-top:1px solid #e7e5e0;font-size:10px;color:#8a8a8e">
+      ${esc(no)} · ${esc(date)} · ${lang === 'en' ? 'AOSUO website — automated message, you can reply directly to reach our sales team.' : 'AOSUO 官网自动发送，直接回复本邮件即可联系我们的销售。'}
+    </div>
+  </div>
+</body></html>`;
+    await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        from,
+        to: [email],
+        reply_to: to,
+        subject: `${L.receipt} · ${no}`,
+        html: receiptHtml,
+      }),
+    });
+  } catch (e) { /* ignore */ }
 
   return json({ ok: true, no });
 }

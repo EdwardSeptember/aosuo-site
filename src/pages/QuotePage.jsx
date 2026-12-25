@@ -23,6 +23,19 @@ const UI = {
   countryOther: { zh: '其他 / Other', en: 'Other' },
   notes: { zh: '备注', en: 'Notes' },
   notesPh: { zh: '交期、OEM / 中性包装、认证文件等要求…', en: 'Lead time, OEM / neutral packing, certificates…' },
+  trade: { zh: '贸易条款', en: 'Incoterms' },
+  tradePick: { zh: '请选择（可选）', en: 'Select (optional)' },
+  tradeOpts: {
+    zh: ['EXW 工厂交货', 'FOB 离岸价', 'CIF 到岸价', 'DDP 完税后交货', '暂不确定'],
+    en: ['EXW', 'FOB', 'CIF', 'DDP', 'Not sure yet'],
+  },
+  volume: { zh: '预计采购量', en: 'Estimated order volume' },
+  volumePh: { zh: '例如：首批 50 件 / 年 500 件', en: 'e.g. first order 50 pcs / 500 pcs a year' },
+  oem: { zh: 'OEM / 中性包装', en: 'OEM / neutral packing' },
+  oemOpts: {
+    zh: ['需要 OEM / 贴牌', '需要中性包装', '需要认证文件（CE / ISO）', '暂不需要'],
+    en: ['OEM / private label', 'Neutral packing', 'Certificates (CE / ISO)', 'Not needed'],
+  },
   required: { zh: '必填', en: 'Required' },
   submit: { zh: '提交询价单', en: 'Submit request' },
   submitting: { zh: '提交中…', en: 'Sending…' },
@@ -114,7 +127,7 @@ function readQuoteNo() {
   return rec;
 }
 
-const emptyForm = { company: '', contact: '', email: '', country: '', notes: '' };
+const emptyForm = { company: '', contact: '', email: '', country: '', notes: '', trade: '', volume: '', oem: '' };
 
 export default function QuotePage() {
   const { lang } = useLang();
@@ -175,6 +188,9 @@ export default function QuotePage() {
       `${pick(UI.contact, lang)}: ${form.contact}`,
       `${pick(UI.email, lang)}: ${form.email}`,
       `${pick(UI.country, lang)}: ${form.country}`,
+      form.trade ? `${pick(UI.trade, lang)}: ${form.trade}` : '',
+      form.volume ? `${pick(UI.volume, lang)}: ${form.volume}` : '',
+      form.oem ? `${pick(UI.oem, lang)}: ${form.oem}` : '',
       `${pick(UI.notes, lang)}: ${form.notes}`,
       '',
       rows.map((r) => `${r.idx}. ${r.zh} ${r.model} ${r.spec} x ${r.qty}${r.price != null ? ` @ ${r.currency} ${r.price}` : ''}`).join('\n'),
@@ -292,6 +308,33 @@ export default function QuotePage() {
                   </select>
                 </label>
               </div>
+              <div className="ql-row">
+                <label className="ql-field">
+                  <span>{pick(UI.trade, lang)}</span>
+                  <select value={form.trade} onChange={set('trade')}>
+                    <option value="">{pick(UI.tradePick, lang)}</option>
+                    {(lang === 'zh' ? UI.tradeOpts.zh : UI.tradeOpts.en).map((t, i) => (
+                      <option key={t} value={(lang === 'zh' ? UI.tradeOpts.en[i] : t)}>{t}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="ql-field">
+                  <span>{pick(UI.volume, lang)}</span>
+                  <input value={form.volume} onChange={set('volume')} placeholder={pick(UI.volumePh, lang)} />
+                </label>
+              </div>
+              <div className="ql-row">
+                <label className="ql-field ql-field-full">
+                  <span>{pick(UI.oem, lang)}</span>
+                  <select value={form.oem} onChange={set('oem')}>
+                    <option value="">{pick(UI.tradePick, lang)}</option>
+                    {(lang === 'zh' ? UI.oemOpts.zh : UI.oemOpts.en).map((t, i) => (
+                      <option key={t} value={(lang === 'zh' ? UI.oemOpts.en[i] : t)}>{t}</option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+
               <label className="ql-field ql-field-full">
                 <span>{pick(UI.notes, lang)}</span>
                 <textarea rows={3} value={form.notes} onChange={set('notes')} placeholder={pick(UI.notesPh, lang)} />

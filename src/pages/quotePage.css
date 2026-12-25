@@ -62,6 +62,7 @@
 }
 
 .ql-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.ql-row:has(.ql-field-full) { grid-template-columns: 1fr; }
 
 .ql-field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
 .ql-field > span { font-size: 12px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
