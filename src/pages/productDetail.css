@@ -570,3 +570,6 @@
   color: #fff;
 }
 
+/* 详情页：产品说明（后台「详情文案」填写后显示） */
+.pd-desc { display: flex; flex-direction: column; gap: 10px; margin-bottom: 8px; }
+.pd-desc p { margin: 0; max-width: 68ch; font-size: 14px; line-height: 1.75; color: var(--text-2); }

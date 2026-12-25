@@ -16,6 +16,7 @@ const UI = {
   model: { zh: '型号', en: 'Model' },
   specs: { zh: '技术参数', en: 'Specifications' },
   sizes: { zh: '尺码表', en: 'Size chart' },
+  descTitle: { zh: '产品说明', en: 'Description' },
   specsCount: { zh: '项', en: 'items' },
   cert: { zh: 'ISO 9001 · ISO 13485 · CE · TÜV 现场认证', en: 'ISO 9001 · ISO 13485 · CE · TÜV field certified' },
   quote: { zh: '获取报价', en: 'Request quote' },
@@ -133,6 +134,8 @@ export default function ProductDetailPage() {
   const images = (product.images && product.images.length ? product.images : [product.image]).filter(Boolean);
   const specs = product.specs || [];
   const sizes = product.sizes;
+  const desc = product.desc || null;
+  const descText = desc ? (lang === 'zh' ? (desc.zh || desc.en) : (desc.en || desc.zh)) : '';
   const name = lang === 'zh' ? product.zh : product.en;
   const altName = lang === 'zh' ? product.en : product.zh;
 
@@ -365,6 +368,19 @@ export default function ProductDetailPage() {
                     </tbody>
                   </table>
                   {sizes.note && <p className="pd-table-note">{sizes.note}</p>}
+                </div>
+              </>
+            )}
+
+            {descText && (
+              <>
+                <div className={`pd-specs-head${specs.length > 0 || (sizes && sizes.rows && sizes.rows.length) ? ' pd-specs-head-sub' : ''}`}>
+                  <h2>{pick(UI.descTitle, lang)}</h2>
+                </div>
+                <div className="pd-desc">
+                  {descText.split(/\n+/).filter((t) => t.trim()).map((t, i) => (
+                    <p key={i}>{t}</p>
+                  ))}
                 </div>
               </>
             )}

@@ -78,7 +78,8 @@ async function putFile(token, path, contentB64, message, sha) {
 function locate(text, id) {
   const i = text.indexOf(`id: "${id}"`);
   if (i < 0) return null;
-  const s = text.lastIndexOf('\n  {\n', i);
+  // 数据文件是 CRLF 换行，两种都要认
+  const s = Math.max(text.lastIndexOf('\n  {\r\n', i), text.lastIndexOf('\n  {\n', i));
   const e = text.indexOf('\n  },', i);
   if (s < 0 || e < 0) return null;
   return { start: s + 1, end: e + 5 }; // "  }," 结束
@@ -104,30 +105,67 @@ async function saveModel(token, product, newModel) {
   await putFile(token, hit.file, enc(next), `管理后台：修改型号 ${product.id}（${old} → ${newModel}）`, hit.sha);
 }
 
-async function saveImage(token, product, blob) {
-  const oldPath = (product.image || '').split('?')[0];
-  const path = oldPath || `/assets/images/catalog/${product.id}.webp`;
-  const repoPath = 'public' + path;
-  // 1) 上传图片
-  const existing = await gh(token, `${repoPath}?ref=${BRANCH}`);
-  const b64 = await blobToB64(blob);
-  await putFile(token, repoPath, b64, `管理后台：更换主图 ${product.id}`, existing ? existing.sha : undefined);
-  // 2) 数据文件里更新图片地址（加版本号避免缓存）
-  const ver = `?v=${Date.now()}`;
-  const newUrl = path + ver;
-  const hit = await findFileOf(token, product.id);
-  if (!hit) return newUrl;
-  const loc = locate(hit.text, product.id);
-  let block = hit.text.slice(loc.start, loc.end);
-  if (product.image) {
-    block = block.split(`"${product.image}"`).join(`"${newUrl}"`);
-  } else {
-    block = block.replace(/image: ""/, `image: ${JSON.stringify(newUrl)}`);
-    block = block.replace(/images: \[[^\]]*\]/, `images: [${JSON.stringify(newUrl)}]`);
+/* ---------- 整块读写产品（编辑弹窗用） ---------- */
+const FIELD_ORDER = ['id', 'cat', 'zh', 'en', 'model', 'price', 'image', 'images', 'specs', 'sizes', 'desc'];
+
+function parseBlock(blockText) {
+  const src = String(blockText).trim().replace(/,$/, '');
+  try {
+    // eslint-disable-next-line no-new-func
+    return new Function(`return (${src});`)();
+  } catch (err) {
+    return null;
   }
-  const next = hit.text.slice(0, loc.start) + block + hit.text.slice(loc.end);
-  await putFile(token, hit.file, enc(next), `管理后台：更新 ${product.id} 主图地址`, hit.sha);
-  return newUrl;
+}
+
+function serializeBlock(obj) {
+  const keys = FIELD_ORDER.filter((k) => obj[k] !== undefined && obj[k] !== null);
+  const extra = Object.keys(obj).filter((k) => !FIELD_ORDER.includes(k));
+  const lines = ['  {'];
+  for (const k of [...keys, ...extra]) {
+    const v = obj[k];
+    if (k === 'desc') {
+      if (!v || (!v.zh && !v.en)) continue;
+      lines.push(`    desc: ${JSON.stringify({ zh: v.zh || '', en: v.en || '' })},`);
+    } else if (k === 'price') {
+      if (!v || !(Number(v.amount) > 0)) continue;
+      lines.push(`    price: ${JSON.stringify(v)},`);
+    } else if (k === 'sizes') {
+      if (!v || !(v.rows || []).length) continue;
+      lines.push(`    sizes: ${JSON.stringify(v)},`);
+    } else {
+      lines.push(`    ${k}: ${JSON.stringify(v)},`);
+    }
+  }
+  lines.push('  },');
+  return lines.join('\n');
+}
+
+async function saveProduct(token, product, patch) {
+  const hit = await findFileOf(token, product.id);
+  if (!hit) throw new Error('没找到这款产品的数据');
+  const loc = locate(hit.text, product.id);
+  const orig = hit.text.slice(loc.start, loc.end);
+  const obj = parseBlock(orig);
+  if (!obj) throw new Error('产品数据解析失败，未写入');
+  const next = { ...obj, ...patch };
+  // 型号改了：参数表里引用旧型号的值一起改
+  if (patch.model && obj.model && patch.model !== obj.model) {
+    const oldM = obj.model;
+    next.specs = (next.specs || []).map((s) => ({
+      ...s,
+      zh: (s.zh || []).map((v) => (v === oldM ? patch.model : v)),
+      en: (s.en || []).map((v) => (v === oldM ? patch.model : v)),
+    }));
+  }
+  if (next.price && !(Number(next.price.amount) > 0)) delete next.price;
+  if (next.sizes && !(next.sizes.rows || []).length) delete next.sizes;
+  if (next.desc && !next.desc.zh && !next.desc.en) delete next.desc;
+  let out = serializeBlock(next);
+  if (orig.includes('\r\n')) out = out.replace(/\n/g, '\r\n'); // 跟原文件保持同一种换行
+  const text = hit.text.slice(0, loc.start) + out + hit.text.slice(loc.end);
+  await putFile(token, hit.file, enc(text), `管理后台：编辑产品 ${product.id}（${next.zh}）`, hit.sha);
+  return next;
 }
 
 async function removeProduct(token, product) {
@@ -164,8 +202,9 @@ async function createProduct(token, data) {
   lines.push(`    specs: ${JSON.stringify([{ en: ['Item NO.', data.model], zh: ['型号', data.model] }])},`);
   if (data.sizes) lines.push(`    sizes: ${JSON.stringify(data.sizes)},`);
   lines.push('  },', '');
-  const block = lines.join('\n');
   const f = await getFile(token, 'src/data/products.js');
+  const nl = f.text.includes('\r\n') ? '\r\n' : '\n';
+  const block = lines.join(nl);
   const idx = f.text.lastIndexOf('];');
   const next = f.text.slice(0, idx) + block + f.text.slice(idx);
   await putFile(token, 'src/data/products.js', enc(next), `管理后台：新增产品 ${data.zh} ${data.model}`, f.sha);
@@ -190,18 +229,19 @@ async function savePrice(token, product, amount, currency) {
   const loc = locate(hit.text, product.id);
   let block = hit.text.slice(loc.start, loc.end);
   const price = normalizePrice(amount, currency);
-  const existing = block.match(/^([ \t]*)price:[^\n]*$/m);
+  const nl = block.includes('\r\n') ? '\r\n' : '\n';
+  const existing = block.match(/^([ \t]*)price:[^\r\n]*/m);
   if (!price) {
     if (!existing) return;
-    block = block.replace(/\n[ \t]*price:[^\n]*?(?=,?\n)/, '');
+    block = block.replace(/\r?\n[ \t]*price:[^\r\n]*/, '');
   } else {
     const line = `price: ${JSON.stringify(price)},`;
     if (existing) {
-      block = block.replace(/^([ \t]*)price:[^\n]*$/m, `$1${line}`);
+      block = block.replace(/^([ \t]*)price:[^\r\n]*/m, `$1${line}`);
     } else {
-      const m = block.match(/^([ \t]*)model:[^\n]*$/m);
+      const m = block.match(/^([ \t]*)model:[^\r\n]*/m);
       if (!m) throw new Error('产品数据里没有 model 字段，无法写入价格');
-      block = block.replace(m[0], `${m[0]}\n${m[1]}${line}`);
+      block = block.replace(m[0], `${m[0]}${nl}${m[1]}${line}`);
     }
   }
   const next = hit.text.slice(0, loc.start) + block + hit.text.slice(loc.end);
@@ -271,7 +311,8 @@ export default function AdminDock() {
   const [added, setAdded] = useState([]);
   const [form, setForm] = useState(emptyForm);
   const [adding, setAdding] = useState(false);
-  const fileRef = useRef(null);
+  const [editing, setEditing] = useState(null);
+  const editFileRef = useRef(null);
   const formFileRef = useRef(null);
   const toastTimer = useRef(0);
 
@@ -387,16 +428,6 @@ export default function AdminDock() {
     });
   };
 
-  const changeImage = (p, file) => {
-    if (!file) return;
-    guard(async () => {
-      const blob = await toWebp(file);
-      const newUrl = await saveImage(token, p, blob);
-      setOverrides((o) => ({ ...o, [p.id]: { ...o[p.id], image: newUrl } }));
-      say('主图已保存，约 1–2 分钟后上线');
-    });
-  };
-
   const del = (p) => {
     if (!window.confirm(`确定删除「${p.zh} ${p.model}」吗？此操作会从仓库里移除这款产品。`)) return;
     guard(async () => {
@@ -455,6 +486,91 @@ export default function AdminDock() {
       await savePrice(token, p, value, currency);
       setOverrides((o) => ({ ...o, [p.id]: { ...o[p.id], price: normalizePrice(value, currency) } }));
       say(next === '' ? '已清除单价，约 1–2 分钟后上线' : '单价已保存，约 1–2 分钟后上线');
+    });
+  };
+
+  /* ---------- 编辑弹窗 ---------- */
+  const openEdit = (p) => {
+    const ov = overrides[p.id] || {};
+    const cur = { ...p, ...ov };
+    const specs = cur.specs || [];
+    setEditing({
+      id: p.id,
+      cat: p.cat,
+      zh: cur.zh || '',
+      en: cur.en || '',
+      model: cur.model || '',
+      price: cur.price && cur.price.amount ? String(cur.price.amount) : '',
+      currency: (cur.price && cur.price.currency) || 'USD',
+      specRows: specs.map((s) => ({
+        zk: (s.zh && s.zh[0]) || '',
+        zv: (s.zh && s.zh[1]) || '',
+        ek: (s.en && s.en[0]) || '',
+        ev: (s.en && s.en[1]) || '',
+      })),
+      sizeCols: cur.sizes && cur.sizes.cols ? cur.sizes.cols.join(', ') : '',
+      sizeRows: cur.sizes && cur.sizes.rows ? cur.sizes.rows.map((r) => r.join(', ')).join('\n') : '',
+      sizeNote: (cur.sizes && cur.sizes.note) || '',
+      descZh: (cur.desc && cur.desc.zh) || '',
+      descEn: (cur.desc && cur.desc.en) || '',
+      images: cur.images && cur.images.length ? [...cur.images] : (cur.image ? [cur.image] : []),
+      newImages: [],
+    });
+  };
+
+  const patchEdit = (patch) => setEditing((e) => (e ? { ...e, ...patch } : e));
+
+  const saveEdit = () => {
+    const e = editing;
+    if (!e) return;
+    if (!e.zh.trim() || !e.en.trim()) { say('请填写中文名和英文名'); return; }
+    const sz = checkSizes(e.sizeCols, e.sizeRows);
+    if (!sz.ok) { say(sz.msg); return; }
+    guard(async () => {
+      const urls = [...e.images];
+      for (let i = 0; i < e.newImages.length; i += 1) {
+        const path = `/assets/images/catalog/${e.id}-${Date.now().toString(36)}-${i}.webp`;
+        await putFile(token, 'public' + path, await blobToB64(e.newImages[i].blob), `管理后台：新增产品图 ${e.id}`);
+        urls.push(path);
+      }
+      const specs = e.specRows
+        .filter((r) => r.zk.trim() || r.zv.trim() || r.ek.trim() || r.ev.trim())
+        .map((r) => ({
+          en: [r.ek.trim() || r.zk.trim(), r.ev.trim() || r.zv.trim()],
+          zh: [r.zk.trim() || r.ek.trim(), r.zv.trim() || r.ev.trim()],
+        }));
+      const sizes = sz.sizes ? { ...sz.sizes, ...(e.sizeNote.trim() ? { note: e.sizeNote.trim() } : {}) } : undefined;
+      const price = normalizePrice(e.price, e.currency) || undefined;
+      const desc = { zh: e.descZh.trim(), en: e.descEn.trim() };
+      const patch = {
+        zh: e.zh.trim(),
+        en: e.en.trim(),
+        model: e.model.trim(),
+        price,
+        specs,
+        sizes,
+        desc: desc.zh || desc.en ? desc : undefined,
+        images: urls,
+        image: urls[0] || '',
+      };
+      await saveProduct(token, { id: e.id }, patch);
+      setOverrides((o) => ({
+        ...o,
+        [e.id]: {
+          ...o[e.id],
+          zh: patch.zh,
+          en: patch.en,
+          model: patch.model,
+          price: price || null,
+          images: urls,
+          image: urls[0] || '',
+          specs,
+          sizes: sizes || null,
+          desc: patch.desc || null,
+        },
+      }));
+      setEditing(null);
+      say('已保存，约 1–2 分钟后上线');
     });
   };
 
@@ -601,7 +717,7 @@ export default function AdminDock() {
                 <div className="admin-item" key={p.id}>
                   <div className="admin-thumb">{img ? <img src={img} alt="" /> : <span>AOSUO</span>}</div>
                   <div className="admin-item-main">
-                    <div className="admin-item-name">{p.zh}</div>
+                    <div className="admin-item-name">{ov.zh || p.zh}</div>
                     <div className="admin-item-sub">{pick(productCategories.find((c) => c.id === p.cat) || { zh: p.cat, en: p.cat }, lang)}</div>
                     <div className="admin-item-row">
                       <input
@@ -632,7 +748,7 @@ export default function AdminDock() {
                           {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
                         </select>
                       </span>
-                      <button className="admin-btn admin-btn-sm" type="button" onClick={() => { fileRef.current.dataset.pid = p.id; fileRef.current.click(); }}>换图</button>
+                      <button className="admin-btn admin-btn-sm" type="button" onClick={() => openEdit({ ...p, model, zh: ov.zh || p.zh, en: ov.en || p.en })}>编辑</button>
                       <button className="admin-btn admin-btn-sm admin-danger" type="button" onClick={() => del({ ...p, model })}>删除</button>
                     </div>
                   </div>
@@ -641,22 +757,143 @@ export default function AdminDock() {
             })}
             {!list.length && <p className="admin-empty">没有匹配的产品</p>}
           </div>
-
-          <input
-            ref={fileRef}
-            type="file"
-            accept="image/*"
-            hidden
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              const pid = e.target.dataset.pid;
-              e.target.value = '';
-              if (!file || !pid) return;
-              const p = list.find((x) => x.id === pid);
-              if (p) changeImage({ ...p, model: (overrides[p.id]?.model ?? p.model) }, file);
-            }}
-          />
         </aside>
+      )}
+
+      {editing && (
+        <div className="admin-edit-mask" onClick={(ev) => { if (ev.target === ev.currentTarget) setEditing(null); }}>
+          <div className="admin-edit" role="dialog" aria-modal="true" aria-label="编辑产品">
+            <div className="admin-edit-head">
+              <div>
+                <strong>编辑产品</strong>
+                <span>{editing.id} · {pick(productCategories.find((c) => c.id === editing.cat) || { zh: editing.cat, en: editing.cat }, lang)}</span>
+              </div>
+              <button type="button" className="admin-x" onClick={() => setEditing(null)} aria-label="关闭">×</button>
+            </div>
+
+            <div className="admin-edit-body">
+              <div className="admin-new-grid">
+                <label>
+                  <span>中文名</span>
+                  <input className="admin-input" value={editing.zh} onChange={(e) => patchEdit({ zh: e.target.value })} />
+                </label>
+                <label>
+                  <span>英文名</span>
+                  <input className="admin-input" value={editing.en} onChange={(e) => patchEdit({ en: e.target.value })} />
+                </label>
+                <label>
+                  <span>型号</span>
+                  <input className="admin-input" value={editing.model} onChange={(e) => patchEdit({ model: e.target.value })} />
+                </label>
+                <label>
+                  <span>单价（留空 = 待核价）</span>
+                  <span className="admin-price-row">
+                    <input className="admin-input" inputMode="decimal" value={editing.price} onChange={(e) => patchEdit({ price: e.target.value.replace(/[^\d.]/g, '') })} />
+                    <select className="admin-input" value={editing.currency} onChange={(e) => patchEdit({ currency: e.target.value })}>
+                      {CURRENCIES.map((c) => <option key={c} value={c}>{c}</option>)}
+                    </select>
+                  </span>
+                </label>
+              </div>
+
+              <h4 className="admin-edit-h">图片（第一张是主图，详情页按顺序展示）</h4>
+              <div className="admin-gallery">
+                {editing.images.map((u, i) => (
+                  <div className={`admin-gimg${i === 0 ? ' main' : ''}`} key={u}>
+                    <img src={u} alt="" />
+                    {i === 0 ? (
+                      <em>主图</em>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const arr = [...editing.images];
+                          const [x] = arr.splice(i, 1);
+                          arr.unshift(x);
+                          patchEdit({ images: arr });
+                        }}
+                      >
+                        设为主图
+                      </button>
+                    )}
+                    <button type="button" className="admin-gdel" onClick={() => patchEdit({ images: editing.images.filter((_, k) => k !== i) })}>删除</button>
+                  </div>
+                ))}
+                {editing.newImages.map((n, i) => (
+                  <div className="admin-gimg new" key={n.preview}>
+                    <img src={n.preview} alt="" />
+                    <button type="button" className="admin-gdel" onClick={() => patchEdit({ newImages: editing.newImages.filter((_, k) => k !== i) })}>删除</button>
+                  </div>
+                ))}
+                <button type="button" className="admin-gadd" onClick={() => editFileRef.current?.click()}>＋ 添加图片</button>
+              </div>
+              <input
+                ref={editFileRef}
+                type="file"
+                accept="image/*"
+                multiple
+                hidden
+                onChange={async (ev) => {
+                  const files = [...(ev.target.files || [])];
+                  ev.target.value = '';
+                  if (!files.length) return;
+                  const items = [];
+                  for (const f of files) {
+                    const blob = await toWebp(f);
+                    items.push({ blob, preview: URL.createObjectURL(blob) });
+                  }
+                  setEditing((cur) => (cur ? { ...cur, newImages: [...cur.newImages, ...items] } : cur));
+                }}
+              />
+
+              <h4 className="admin-edit-h">参数表（详情页展示）</h4>
+              <div className="admin-specs">
+                {editing.specRows.map((r, i) => (
+                  <div className="admin-spec-row" key={i}>
+                    <input className="admin-input" placeholder="中文参数名" value={r.zk} onChange={(e) => patchEdit({ specRows: editing.specRows.map((x, k) => (k === i ? { ...x, zk: e.target.value } : x)) })} />
+                    <input className="admin-input" placeholder="中文值" value={r.zv} onChange={(e) => patchEdit({ specRows: editing.specRows.map((x, k) => (k === i ? { ...x, zv: e.target.value } : x)) })} />
+                    <input className="admin-input" placeholder="English name" value={r.ek} onChange={(e) => patchEdit({ specRows: editing.specRows.map((x, k) => (k === i ? { ...x, ek: e.target.value } : x)) })} />
+                    <input className="admin-input" placeholder="English value" value={r.ev} onChange={(e) => patchEdit({ specRows: editing.specRows.map((x, k) => (k === i ? { ...x, ev: e.target.value } : x)) })} />
+                    <button type="button" className="admin-gdel" onClick={() => patchEdit({ specRows: editing.specRows.filter((_, k) => k !== i) })}>×</button>
+                  </div>
+                ))}
+                <button type="button" className="admin-btn admin-btn-sm" onClick={() => patchEdit({ specRows: [...editing.specRows, { zk: '', zv: '', ek: '', ev: '' }] })}>＋ 添加一行参数</button>
+              </div>
+
+              <h4 className="admin-edit-h">尺码表（可选）</h4>
+              <div className="admin-new-grid">
+                <label>
+                  <span>列名（逗号分隔，如 测量围度 (cm),货号）</span>
+                  <input className="admin-input" value={editing.sizeCols} onChange={(e) => patchEdit({ sizeCols: e.target.value })} />
+                </label>
+                <label>
+                  <span>表注（可选）</span>
+                  <input className="admin-input" value={editing.sizeNote} onChange={(e) => patchEdit({ sizeNote: e.target.value })} />
+                </label>
+              </div>
+              <label className="admin-sizes">
+                <span>每行一条，列之间用 Tab 或逗号，可直接从 Excel 粘贴；留空 = 没有尺码</span>
+                <textarea className="admin-input admin-sizes-area" rows={3} value={editing.sizeRows} onChange={(e) => patchEdit({ sizeRows: e.target.value })} />
+              </label>
+
+              <h4 className="admin-edit-h">详情文案（可选，显示在详情页「产品说明」）</h4>
+              <label className="admin-sizes">
+                <span>中文</span>
+                <textarea className="admin-input admin-desc" rows={3} value={editing.descZh} onChange={(e) => patchEdit({ descZh: e.target.value })} />
+              </label>
+              <label className="admin-sizes">
+                <span>English</span>
+                <textarea className="admin-input admin-desc" rows={3} value={editing.descEn} onChange={(e) => patchEdit({ descEn: e.target.value })} />
+              </label>
+            </div>
+
+            <div className="admin-edit-foot">
+              <span className="admin-edit-tip">保存会以一次提交写回 GitHub，约 1–2 分钟上线</span>
+              <button type="button" className="admin-btn" disabled={busy} onClick={saveEdit}>{busy ? '保存中…' : '保存'}</button>
+              <button type="button" className="admin-btn admin-btn-ghost" onClick={() => setEditing(null)}>取消</button>
+            </div>
+          </div>
+        </div>
       )}
 
       {toast && <div className="admin-toast">{toast}</div>}
