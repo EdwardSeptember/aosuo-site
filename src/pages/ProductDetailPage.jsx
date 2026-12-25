@@ -6,6 +6,7 @@ import { productCategories, allProducts, catalog } from '../data/products';
 import { variantsOf, splitModel, materialLabel } from '../data/variants';
 import ProductCard from '../components/products/ProductCard';
 import { specOptions, specColHint } from '../components/quote/specs';
+import { useSeo, SITE } from '../seo';
 import './products.css';
 import './productDetail.css';
 
@@ -65,6 +66,46 @@ export default function ProductDetailPage() {
   const { add } = useQuoteCart();
   const [spec, setSpec] = useState('');
   const [qty, setQty] = useState(1);
+
+  const seoJsonLd = useMemo(() => {
+    if (!product) return null;
+    const abs = (u) => (u && /^https?:/.test(u) ? u : `${SITE}${u || ''}`);
+    const imgs = (product.images && product.images.length ? product.images : [product.image]).filter(Boolean).map(abs);
+    const data = {
+      '@context': 'https://schema.org',
+      '@type': 'Product',
+      name: lang === 'zh' ? product.zh : product.en,
+      alternateName: lang === 'zh' ? product.en : product.zh,
+      sku: product.model || undefined,
+      mpn: product.model || undefined,
+      brand: { '@type': 'Brand', name: 'AOSUO' },
+      image: imgs.length ? imgs : undefined,
+      description: (product.specs || [])
+        .slice(0, 8)
+        .map((s) => `${lang === 'zh' ? s.zh[0] : s.en[0]}: ${lang === 'zh' ? s.zh[1] : s.en[1]}`)
+        .join('; ') || undefined,
+    };
+    if (product.price && Number(product.price.amount) > 0) {
+      data.offers = {
+        '@type': 'Offer',
+        price: Number(product.price.amount).toFixed(2),
+        priceCurrency: product.price.currency || 'USD',
+        availability: 'https://schema.org/InStock',
+        url: `${SITE}/products/${product.id}`,
+      };
+    }
+    return data;
+  }, [product, lang]);
+
+  useSeo({
+    title: product
+      ? `${lang === 'zh' ? product.zh : product.en}${product.model ? ` ${product.model}` : ''} · AOSUO`
+      : 'Product not found · AOSUO',
+    description: product
+      ? `${lang === 'zh' ? product.zh : product.en}${product.model ? ` (${product.model})` : ''} — ${lang === 'zh' ? product.en : product.zh}. ${lang === 'zh' ? 'AOSUO 假肢与矫形部件，CNC 精密加工，可加入询价单获取报价。' : 'AOSUO prosthetic & orthotic component, CNC precision, add to quote list for pricing.'}`
+      : undefined,
+    jsonLd: seoJsonLd,
+  });
 
   useEffect(() => {
     window.scrollTo(0, 0);

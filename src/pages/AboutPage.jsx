@@ -3,6 +3,7 @@ import { useLang, pick } from '../context/LanguageContext';
 import { allProducts, productCategories } from '../data/products';
 import { footer } from '../data';
 import './info.css';
+import { useSeo } from '../seo';
 
 const UI = {
   eyebrow: { zh: 'ABOUT AOSUO', en: 'ABOUT AOSUO' },
@@ -24,6 +25,12 @@ const UI = {
 
 export default function AboutPage() {
   const { lang } = useLang();
+  useSeo({
+    title: lang === 'zh' ? '关于 AOSUO · 假肢与矫形部件制造商' : 'About AOSUO · Prosthetics & Orthotics Manufacturer',
+    description: lang === 'zh'
+      ? 'AOSUO 专注假肢与矫形部件：CNC 精密加工、ISO 9001 / ISO 13485 / CE / TÜV 认证，产品线覆盖假足、膝关节、髋关节、矫形支具与衬垫。'
+      : 'AOSUO manufactures prosthetic and orthotic components with CNC precision — ISO 9001, ISO 13485, CE and TÜV certified. Feet, knees, hips, orthotics and liners.',
+  });
   const facts = [
     { k: { zh: '贸易主体', en: 'Trading entity' }, v: footer.trading },
     { k: { zh: '制造工厂', en: 'Manufacturer' }, v: footer.factory },

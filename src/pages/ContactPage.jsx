@@ -3,6 +3,7 @@ import { useLang, pick } from '../context/LanguageContext';
 import { links } from '../data';
 import { productCategories } from '../data/products';
 import './info.css';
+import { useSeo } from '../seo';
 
 const UI = {
   eyebrow: { zh: 'CONTACT', en: 'CONTACT' },
@@ -26,6 +27,12 @@ const UI = {
 
 export default function ContactPage() {
   const { lang } = useLang();
+  useSeo({
+    title: lang === 'zh' ? '联系与询盘 | AOSUO' : 'Contact & Inquiry | AOSUO',
+    description: lang === 'zh'
+      ? '联系 AOSUO 销售团队：发送型号、数量与目的地，1–2 个工作日内回复报价。支持邮件、WhatsApp 与在线询价单。'
+      : 'Contact AOSUO sales: send the model, quantity and destination and get a quotation within one to two working days. Email, WhatsApp or the online quote list.',
+  });
   const [form, setForm] = useState({ name: '', company: '', contact: '', cat: '', msg: '' });
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));

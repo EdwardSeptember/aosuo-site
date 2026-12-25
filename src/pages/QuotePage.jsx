@@ -5,6 +5,7 @@ import { useQuoteCart } from '../context/QuoteCartContext';
 import { allProducts } from '../data/products';
 import { links } from '../data';
 import './quotePage.css';
+import { useSeo } from '../seo';
 
 const UI = {
   crumbHome: { zh: '首页', en: 'Home' },
@@ -131,6 +132,10 @@ const emptyForm = { company: '', contact: '', email: '', country: '', notes: '',
 
 export default function QuotePage() {
   const { lang } = useLang();
+  useSeo({
+    title: lang === 'zh' ? '询价单 · 生成报价单 | AOSUO' : 'Quote List · Generate a Quotation | AOSUO',
+    description: lang === 'zh' ? '把多个型号加入询价单，一次生成报价单并提交给 AOSUO 销售团队。' : 'Collect multiple models in one quote list, generate a quotation and send it to the AOSUO sales team.',
+  });
   const { items, count, totalQty, clear } = useQuoteCart();
   const [form, setForm] = useState(emptyForm);
   const [rec, setRec] = useState(readQuoteNo);
