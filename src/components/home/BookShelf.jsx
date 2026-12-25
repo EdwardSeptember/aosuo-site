@@ -147,14 +147,14 @@ function CoverArt({ id }) {
 }
 
 /* 单本 3D 书：封面 / 封底 / 书脊 / 纸页切口 */
-function Book3D({ catalog, index, flipped, parallax, onClick }) {
+function Book3D({ catalog, index, flipped, parallax, onClick, dim = false }) {
   const num = String(index + 1).padStart(2, '0');
   const style = {
     '--w': `${BOOK_W}px`,
     '--h': `${BOOK_H}px`,
     '--t': `${BOOK_T}px`,
-    '--c': catalog.color,
-    '--c-dark': shade(catalog.color, 0.68),
+    '--c': dim ? shade(catalog.color, 0.58) : catalog.color,
+    '--c-dark': dim ? shade(catalog.color, 0.4) : shade(catalog.color, 0.68),
   };
   if (parallax) {
     style.transform = `rotateX(${parallax.rx}deg) rotateY(${parallax.ry}deg)`;
@@ -203,6 +203,7 @@ export default function BookShelf() {
   const { lang } = useLang();
   const total = catalogs.length;
   const [selected, setSelected] = useState(0);
+  const [hovered, setHovered] = useState(null);
   const [open, setOpen] = useState(false);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
   const [scale, setScale] = useState(1);
@@ -221,7 +222,10 @@ export default function BookShelf() {
     return () => ro.disconnect();
   }, []);
 
-  const goTo = useCallback((n) => setSelected(((n % total) + total) % total), [total]);
+  const goTo = useCallback((n) => {
+    setHovered(null);
+    setSelected(((n % total) + total) % total);
+  }, [total]);
   const next = useCallback(() => goTo(selected + 1), [goTo, selected]);
   const prev = useCallback(() => goTo(selected - 1), [goTo, selected]);
 
@@ -257,7 +261,10 @@ export default function BookShelf() {
     setTilt({ rx: -py * 6, ry: px * 6 });
   };
 
-  const onLeave = () => setTilt({ rx: 0, ry: 0 });
+  const onLeave = () => {
+    setTilt({ rx: 0, ry: 0 });
+    setHovered(null);
+  };
 
   const onPointerDown = (e) => {
     if (open) return;
@@ -296,6 +303,8 @@ export default function BookShelf() {
   };
 
   const active = catalogs[selected];
+  // 悬停时临时把鼠标所在的书当作焦点居中；移开恢复为真正选中的那本
+  const focus = hovered != null ? hovered : selected;
 
   return (
     <section className="shelf-section" data-component="book-shelf">
@@ -320,9 +329,11 @@ export default function BookShelf() {
       >
         <div className="shelf-3d">
           {catalogs.map((catalog, i) => {
-            const offset = i - selected;
+            const offset = i - focus;
             const dist = Math.abs(offset);
             const flip = offset < 0;
+            const isFocus = offset === 0;
+            const dim = hovered != null && !isFocus;
             const angle = BASE_ANGLE + (dist - 1) * 4;
             const theta = offset === 0 ? 0 : Math.sign(offset) * angle;
             const spineX =
@@ -331,8 +342,10 @@ export default function BookShelf() {
                 : Math.sign(offset) * (BOOK_W / 2 + GAP + (dist - 1) * STEP);
             const tx = flip ? spineX - BOOK_W / 2 : spineX + BOOK_W / 2;
             const z = offset === 0 ? Z_POP : 0;
-            const slotTransform = `translate3d(${tx}px, 0px, ${z}px) rotateY(${theta}deg)`;
-            const slotOrigin = flip ? '100% 50%' : '0% 50%';
+            // 悬停时焦点书放大居中，其余书后退变暗
+            const zoom = isFocus && hovered != null ? 1.08 : 1;
+            const slotTransform = `translate3d(${tx}px, 0px, ${z}px) rotateY(${theta}deg) scale(${zoom})`;
+            const slotOrigin = offset === 0 ? '50% 50%' : (flip ? '100% 50%' : '0% 50%');
 
             const centerShift = (BOOK_W / 2) * Math.cos((Math.abs(theta) * Math.PI) / 180);
             const centerX = offset === 0 ? 0 : (flip ? spineX - centerShift : spineX + centerShift);
@@ -341,6 +354,8 @@ export default function BookShelf() {
               <div
                 key={catalog.id}
                 className="book-slot"
+                onMouseEnter={() => setHovered(i)}
+                onMouseLeave={() => setHovered(null)}
                 style={{
                   '--w': `${BOOK_W}px`,
                   '--h': `${BOOK_H}px`,
@@ -352,6 +367,7 @@ export default function BookShelf() {
                   catalog={catalog}
                   index={i}
                   flipped={flip}
+                  dim={dim}
                   parallax={offset === 0 ? tilt : null}
                   onClick={() => onBookClick(i)}
                 />
@@ -362,7 +378,7 @@ export default function BookShelf() {
 
         <div className="shelf-floor" aria-hidden="true">
           {catalogs.map((catalog, i) => {
-            const offset = i - selected;
+            const offset = i - focus;
             const dist = Math.abs(offset);
             const flip = offset < 0;
             const angle = offset === 0 ? 0 : BASE_ANGLE + (dist - 1) * 4;

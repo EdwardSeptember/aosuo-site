@@ -125,6 +125,7 @@
   position: absolute;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+  transition: background-color 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .book3d .cover {
