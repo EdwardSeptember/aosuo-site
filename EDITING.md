@@ -31,7 +31,7 @@ git push
 | 想改什么 | 改哪个文件 |
 |---|---|
 | 首页顶部文案、统计条、导航、页脚文字 | `src/data.js` |
-| 首页 3D 书架上的 9 本产品册（标题、封面色、封面图、简介、代表型号） | `src/data/catalogs.js` |
+| 首页 3D 书架上的 8 本产品册（标题、封面色、封面图、简介、代表型号） | `src/data/catalogs.js` |
 | 产品中心全部产品（名称、型号、参数、图片路径、所属系列） | `src/data/products.js`（抓取的基础 7 类） |
 | 膝关节（含髋关节） / 矫形 / 衬垫 三批单独数据 | `src/data/knees.js`、`orthotics.js`、`liner.js` |
 | 产品图片 | `public/assets/images/` 下的 `catalog/`、`detail/`、`products/`、`knees/`、`hips/`、`orthotics/`、`liner/` |
